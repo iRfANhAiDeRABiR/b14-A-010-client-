@@ -21,6 +21,7 @@ import { operatorService } from "@/features/operator/services/operator.service";
 import { patientService } from "@/features/patient/services/patient.service";
 import { paymentService } from "@/features/payments/services/payment.service";
 import { savedDoctorService } from "@/features/saved-specialists/services/saved-doctor.service";
+import { slotService } from "@/features/schedule/services/slot.service";
 
 const mockLogout = vi.fn().mockResolvedValue(undefined);
 let mockPathname = "/dashboard/patient";
@@ -99,6 +100,17 @@ vi.mock("@/features/payments/services/payment.service", () => ({
     getPaymentSummary: vi.fn(),
     getPaymentHistory: vi.fn(),
     downloadPaymentReceipt: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/schedule/services/slot.service", () => ({
+  slotService: {
+    getScheduleSummary: vi.fn(),
+    getSlots: vi.fn(),
+    getSlotById: vi.fn(),
+    createSlot: vi.fn(),
+    updateSlot: vi.fn(),
+    deleteSlot: vi.fn(),
   },
 }));
 
@@ -191,6 +203,13 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     ]);
 
     expect(
+      resolveDashboardBreadcrumbs("/dashboard/operator/slots", "operator")
+    ).toEqual([
+      { label: "Dashboard", href: "/dashboard/operator" },
+      { label: "Manage Schedule" },
+    ]);
+
+    expect(
       resolveDashboardBreadcrumbs(
         "/dashboard/patient/payments/pay_6702/invoice",
         "patient"
@@ -221,7 +240,7 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     expect(patientItems.some((i) => i.href === "/dashboard/patient/appointments" && i.available)).toBe(true);
     expect(patientItems.some((i) => i.href === "/dashboard/patient/payments" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
-    expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && !i.available)).toBe(true);
+    expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
   });
 });
@@ -361,6 +380,25 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       role: "operator",
       logout: mockLogout,
     };
+    vi.mocked(slotService.getScheduleSummary).mockResolvedValueOnce({
+      todaySlots: 0,
+      availableSlots: 0,
+      bookedSlots: 0,
+      upcomingConsultations: 0,
+    });
+    vi.mocked(slotService.getSlots).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [],
+      meta: {
+        page: 1,
+        limit: 12,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    });
     vi.mocked(operatorService.getOperatorProfile).mockResolvedValueOnce({
       applicationStatus: "pending",
       isVerified: false,

@@ -146,7 +146,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: CalendarClock,
             match: "prefix",
             group: "Main",
-            available: false,
+            available: true,
           },
           {
             label: "Patient Queue",

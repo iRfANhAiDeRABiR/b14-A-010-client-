@@ -33,6 +33,7 @@ export interface OperatorProfileRecord {
   id?: string;
   applicationStatus: OperatorApplicationStatus;
   isVerified: boolean;
+  canManageSlots?: boolean;
   rejectionReason?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;

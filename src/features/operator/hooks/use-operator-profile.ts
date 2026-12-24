@@ -17,7 +17,9 @@ import type {
   UploadedVerificationDocument,
   VerificationDocumentCategory,
 } from "@/features/operator/types/operator.types";
+import { getDemoOperatorProfile } from "@/features/schedule/fixtures/demo-schedule";
 import { isApiClientError } from "@/lib/api";
+import { isDevelopmentDemoModeEnabled } from "@/lib/env";
 
 export const OPERATOR_PROFILE_ROOT_KEY = ["operator-profile"] as const;
 
@@ -61,6 +63,9 @@ export function useOperatorProfile() {
       try {
         return await operatorService.getOperatorProfile(signal);
       } catch (error) {
+        if (isDevelopmentDemoModeEnabled()) {
+          return getDemoOperatorProfile();
+        }
         // 404 means this operator has not submitted an initial professional application yet
         if (isApiClientError(error) && error.status === 404) {
           return createEmptyOperatorProfile();

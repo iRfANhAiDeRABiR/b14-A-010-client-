@@ -1,20 +1,25 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   CalendarClock,
+  CalendarPlus,
   ChartNoAxesCombined,
   Headphones,
+  Hospital,
   ShieldCheck,
   Stethoscope,
   UserRound,
   UsersRound,
+  Video,
 } from "lucide-react";
 
 import { DashboardPageHeader } from "@/components/dashboard/shared/dashboard-page-header";
 import { DashboardSection } from "@/components/dashboard/shared/dashboard-section";
 import {
+  DashboardEmptyState,
   DashboardError,
   VerificationStatusBadge,
 } from "@/components/dashboard/shared/dashboard-shared";
@@ -30,6 +35,19 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApplicationStatus } from "@/features/operator/components/application-status";
 import { useOperatorProfile } from "@/features/operator/hooks/use-operator-profile";
 import { resolveOperatorDisplayStatus } from "@/features/operator/types/operator.types";
+import { SlotStatusBadge } from "@/features/schedule/components/slot-status-badge";
+import { useOperatorScheduleStats } from "@/features/schedule/hooks/use-operator-schedule-stats";
+import { useOperatorSlots } from "@/features/schedule/hooks/use-operator-slots";
+import {
+  addDaysToDateString,
+  extractDhakaHHmm,
+  formatDhakaShortDate,
+  formatHHmmRange12h,
+  getDhakaTodayDateString,
+  getSlotDateInDhaka,
+} from "@/features/schedule/utils/schedule-date.utils";
+import { resolveOperatorScheduleEligibility } from "@/features/schedule/utils/slot-validation";
+import { formatCurrency } from "@/utils";
 
 function formatDoctorGreetingName(rawName: string | undefined): string {
   const cleaned = rawName?.trim();
@@ -46,6 +64,41 @@ export function OperatorOverview() {
   const { user } = useAuth();
   const { operatorProfile, isPending, isError, refetch } = useOperatorProfile();
 
+  const todayStr = getDhakaTodayDateString();
+  const weekAheadStr = addDaysToDateString(todayStr, 7);
+
+  const eligibility = React.useMemo(
+    () =>
+      resolveOperatorScheduleEligibility({
+        user,
+        profile: operatorProfile,
+      }),
+    [operatorProfile, user]
+  );
+
+  const { summary: scheduleStats, isPending: isStatsLoading } =
+    useOperatorScheduleStats({
+      dateFrom: todayStr,
+      dateTo: weekAheadStr,
+      enabled: !isPending,
+    });
+
+  const { slots: upcomingSlots } = useOperatorSlots({
+    params: {
+      dateFrom: todayStr,
+      dateTo: weekAheadStr,
+      sort: "earliest",
+      page: 1,
+      limit: 12,
+    },
+    enabled: !isPending,
+    enablePolling: false,
+  });
+
+  const todayPreviewSlots = upcomingSlots.filter(
+    (slot) => getSlotDateInDhaka(slot.startAt) === todayStr
+  );
+
   const doctorHeadingName = formatDoctorGreetingName(user?.name);
   const displayStatus = resolveOperatorDisplayStatus({
     accountStatus: user?.accountStatus,
@@ -57,19 +110,45 @@ export function OperatorOverview() {
     <div className="space-y-6">
       <DashboardPageHeader
         title={`Welcome back, ${doctorHeadingName}`}
-        description="Manage your CareSync verification credentials, professional profile, and clinical workspace."
+        description="Manage your CareSync verification credentials, consultation schedule, and clinical workspace."
         badge={<VerificationStatusBadge status={displayStatus} />}
         actions={
-          <Button asChild size="sm" className="gap-1.5">
-            <Link href={OPERATOR_ROUTES.PROFILE}>
-              <Stethoscope className="size-4" aria-hidden="true" />
-              <span>
-                {displayStatus === "Not Submitted"
-                  ? "Complete Verification"
-                  : "Professional Profile"}
-              </span>
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {eligibility.canManageSlots ? (
+              <Button asChild size="sm" variant="outline" className="gap-1.5">
+                <Link href={`${OPERATOR_ROUTES.SLOTS}?action=create`}>
+                  <CalendarPlus className="size-4" aria-hidden="true" />
+                  <span>Create New Slot</span>
+                </Link>
+              </Button>
+            ) : null}
+
+            <Button asChild size="sm" className="gap-1.5">
+              <Link
+                href={
+                  eligibility.canManageSlots
+                    ? OPERATOR_ROUTES.SLOTS
+                    : OPERATOR_ROUTES.PROFILE
+                }
+              >
+                {eligibility.canManageSlots ? (
+                  <>
+                    <CalendarClock className="size-4" aria-hidden="true" />
+                    <span>Manage Schedule</span>
+                  </>
+                ) : (
+                  <>
+                    <Stethoscope className="size-4" aria-hidden="true" />
+                    <span>
+                      {displayStatus === "Not Submitted"
+                        ? "Complete Verification"
+                        : "Professional Profile"}
+                    </span>
+                  </>
+                )}
+              </Link>
+            </Button>
+          </div>
         }
       />
 
@@ -94,7 +173,7 @@ export function OperatorOverview() {
         />
       )}
 
-      {/* Honest Structural Metrics */}
+      {/* Schedule & Structural Metrics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <DashboardStatCard
           icon={ShieldCheck}
@@ -107,27 +186,137 @@ export function OperatorOverview() {
         <DashboardStatCard
           icon={CalendarClock}
           label="Active Schedule Slots"
-          value="—"
-          description="Enabled in Schedule module"
+          value={isStatsLoading ? "—" : (scheduleStats?.availableSlots ?? 0)}
+          description={
+            scheduleStats
+              ? `${scheduleStats.todaySlots} scheduled today · Open calendar`
+              : "Manage consultation hours"
+          }
+          href={OPERATOR_ROUTES.SLOTS}
+          isLoading={isStatsLoading && !scheduleStats}
         />
         <DashboardStatCard
           icon={UsersRound}
           label="Today's Patient Queue"
           value="—"
-          description="Enabled in Queue module"
+          description="Enabled in Step 15 Queue module"
         />
         <DashboardStatCard
           icon={ChartNoAxesCombined}
           label="Consultation Earnings"
           value="—"
-          description="Enabled in Analytics module"
+          description="Enabled in Step 16 Analytics module"
         />
       </div>
+
+      {/* Today's & Upcoming Schedule Preview */}
+      <DashboardSection
+        title={
+          todayPreviewSlots.length > 0
+            ? "Today's Schedule"
+            : "Upcoming Consultation Slots"
+        }
+        description={
+          todayPreviewSlots.length > 0
+            ? "Consultations scheduled for today (Asia/Dhaka)."
+            : "Next 7 days of published availability and confirmed bookings."
+        }
+        action={
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <Link href={OPERATOR_ROUTES.SLOTS}>
+              <span>Open Full Calendar</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </Button>
+        }
+      >
+        {(todayPreviewSlots.length > 0
+          ? todayPreviewSlots
+          : upcomingSlots
+        ).length === 0 ? (
+          <DashboardEmptyState
+            icon={CalendarClock}
+            title="No upcoming consultation slots"
+            description={
+              eligibility.canManageSlots
+                ? "Create your first consultation slot so patients can discover and book available times."
+                : "Complete verification approval to publish consultation slots on your schedule."
+            }
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  href={
+                    eligibility.canManageSlots
+                      ? `${OPERATOR_ROUTES.SLOTS}?action=create`
+                      : OPERATOR_ROUTES.SLOTS
+                  }
+                >
+                  {eligibility.canManageSlots
+                    ? "Create Consultation Slot"
+                    : "Inspect Schedule"}
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            {(todayPreviewSlots.length > 0
+              ? todayPreviewSlots
+              : upcomingSlots
+            )
+              .slice(0, 4)
+              .map((slot) => {
+                const dateStr = getSlotDateInDhaka(slot.startAt);
+                const startHHmm = extractDhakaHHmm(slot.startAt);
+                const endHHmm = extractDhakaHHmm(slot.endAt);
+
+                return (
+                  <div
+                    key={slot.id}
+                    className="flex flex-col gap-2 p-4 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-heading text-sm font-semibold text-foreground">
+                          {formatHHmmRange12h(startHHmm, endHHmm)}
+                        </span>
+                        <SlotStatusBadge status={slot.status} />
+                      </div>
+                      <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                        {dateStr ? (
+                          <span>{formatDhakaShortDate(dateStr)}</span>
+                        ) : null}
+                        <span className="inline-flex items-center gap-1">
+                          {slot.consultationMode === "Online" ? (
+                            <Video
+                              className="size-3 text-primary"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Hospital
+                              className="size-3 text-primary"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {slot.consultationMode}
+                        </span>
+                      </p>
+                    </div>
+
+                    <span className="font-heading text-sm font-bold text-foreground tabular-nums">
+                      {formatCurrency(slot.consultationFee)}
+                    </span>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+      </DashboardSection>
 
       {/* Onboarding & Workspace Quick Actions */}
       <DashboardSection
         title="Available Workspace Actions"
-        description="Complete verification, manage your account profile, or reach CareSync provider support."
+        description="Manage your schedule, update credentials, or contact CareSync support."
         action={
           displayStatus === "Not Submitted" || displayStatus === "Rejected" ? (
             <Button asChild size="sm" variant="outline" className="gap-1.5">
@@ -144,6 +333,12 @@ export function OperatorOverview() {
         }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <QuickActionCard
+            icon={CalendarClock}
+            title="Manage Schedule"
+            description="Create, edit, or remove consultation hours across monthly, weekly, daily, and list calendars."
+            href={OPERATOR_ROUTES.SLOTS}
+          />
           <QuickActionCard
             icon={Stethoscope}
             title="Professional Profile & Credentials"
@@ -168,16 +363,9 @@ export function OperatorOverview() {
       {/* Upcoming Doctor Modules */}
       <DashboardSection
         title="Upcoming Clinical Operations"
-        description="Doctor scheduling, patient queue, and earnings analytics will unlock after verification and module rollout."
+        description="Patient queue management and revenue analytics unlock in the next platform modules."
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <QuickActionCard
-            icon={CalendarClock}
-            title="Manage Schedule"
-            description="Publish recurring and date-specific online or in-person consultation slots."
-            disabled
-            disabledBadge="Coming Soon"
-          />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <QuickActionCard
             icon={UsersRound}
             title="Patient Queue"
