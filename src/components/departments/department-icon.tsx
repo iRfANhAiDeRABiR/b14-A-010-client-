@@ -41,12 +41,14 @@ const ACCENT_STYLES: Record<DepartmentAccentKey, string> = {
 export interface DepartmentIconProps {
   iconKey: DepartmentIconKey;
   accentKey: DepartmentAccentKey;
+  size?: "default" | "sm";
   className?: string;
 }
 
 export function DepartmentIcon({
   iconKey,
   accentKey,
+  size = "default",
   className,
 }: DepartmentIconProps) {
   const Icon = ICON_COMPONENTS[iconKey] ?? Stethoscope;
@@ -55,12 +57,15 @@ export function DepartmentIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-12 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover/dept-card:scale-105",
+        "inline-flex shrink-0 items-center justify-center transition-transform duration-200",
+        size === "sm"
+          ? "size-6 rounded-md"
+          : "size-12 rounded-xl group-hover/dept-card:scale-105",
         ACCENT_STYLES[accentKey] ?? ACCENT_STYLES.teal,
         className
       )}
     >
-      <Icon className="size-6" />
+      <Icon className={size === "sm" ? "size-3.5" : "size-6"} />
     </span>
   );
 }

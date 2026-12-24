@@ -4,12 +4,18 @@ import Link from "next/link";
 import {
   BriefcaseMedical,
   Building2,
+  CalendarClock,
   Heart,
   MapPin,
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  formatDoctorAvailability,
+  formatDoctorExperience,
+  formatDoctorFee,
+} from "@/components/doctors/doctor-display.utils";
 import { DoctorImage } from "@/components/doctors/doctor-image";
 import { DoctorRating } from "@/components/doctors/doctor-rating";
 import { VerificationBadge } from "@/components/doctors/verification-badge";
@@ -19,7 +25,6 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { buildLoginRedirectUrl } from "@/features/auth/utils/auth.utils";
 import type { PublicDoctor } from "@/features/doctors/types/doctor.types";
 import { cn } from "@/lib/utils";
-import { formatCurrency } from "@/utils";
 
 export interface DoctorCardProps {
   doctor: PublicDoctor;
@@ -27,16 +32,6 @@ export interface DoctorCardProps {
   isSaved?: boolean;
   onToggleSave?: (doctorId: string) => void;
   className?: string;
-}
-
-function formatExperience(years: number): string {
-  if (!Number.isFinite(years) || years <= 0) {
-    return "Practicing specialist";
-  }
-
-  return years === 1
-    ? "1 year of experience"
-    : `${years} years of experience`;
 }
 
 export function DoctorCard({
@@ -57,10 +52,12 @@ export function DoctorCard({
   const supportsOnline = doctor.consultationModes.includes("Online");
   const qualificationsText = doctor.qualifications.filter(Boolean).join(", ");
 
-  const formattedFee = formatCurrency(doctor.consultationFee);
-  const feeDisplay = doctor.feeVariesBySlot
-    ? `From ${formattedFee}`
-    : formattedFee;
+  const fee = formatDoctorFee(doctor.consultationFee, doctor.feeVariesBySlot);
+  const availability = formatDoctorAvailability(doctor);
+  const showAvailabilityMetadata =
+    doctor.nextAvailableSlot !== undefined ||
+    doctor.availableSlotCount !== undefined ||
+    doctor.hasAvailableSlots !== undefined;
 
   const handleRestrictedBookClick = () => {
     toast.info(
@@ -118,7 +115,9 @@ export function DoctorCard({
                 aria-pressed={isSaved}
                 className={cn(
                   "inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/95 shadow-2xs backdrop-blur-xs transition-colors outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring",
-                  isSaved ? "text-destructive" : "text-muted-foreground hover:text-foreground"
+                  isSaved
+                    ? "text-destructive"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <Heart
@@ -170,19 +169,23 @@ export function DoctorCard({
               className="size-3.5 shrink-0 text-muted-foreground/80"
               aria-hidden="true"
             />
-            <dd className="truncate">{formatExperience(doctor.experience)}</dd>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <dt className="sr-only">Clinic</dt>
-            <Building2
-              className="size-3.5 shrink-0 text-muted-foreground/80"
-              aria-hidden="true"
-            />
-            <dd className="truncate" title={doctor.clinic.name}>
-              {doctor.clinic.name}
+            <dd className="truncate">
+              {formatDoctorExperience(doctor.experience)}
             </dd>
           </div>
+
+          {doctor.clinic.name ? (
+            <div className="flex items-center gap-2">
+              <dt className="sr-only">Clinic</dt>
+              <Building2
+                className="size-3.5 shrink-0 text-muted-foreground/80"
+                aria-hidden="true"
+              />
+              <dd className="truncate" title={doctor.clinic.name}>
+                {doctor.clinic.name}
+              </dd>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
@@ -191,7 +194,7 @@ export function DoctorCard({
                 className="size-3.5 shrink-0 text-muted-foreground/80"
                 aria-hidden="true"
               />
-              <dd className="truncate">{doctor.clinic.city}</dd>
+              <dd className="truncate">{doctor.clinic.city || "Location unavailable"}</dd>
             </div>
             {doctor.consultationModes.length > 0 ? (
               <span className="shrink-0 text-[11px] font-medium text-foreground/75">
@@ -199,6 +202,31 @@ export function DoctorCard({
               </span>
             ) : null}
           </div>
+
+          {showAvailabilityMetadata ? (
+            <div className="flex items-center gap-2 pt-0.5">
+              <dt className="sr-only">Availability</dt>
+              <CalendarClock
+                className={cn(
+                  "size-3.5 shrink-0",
+                  availability.tone === "available"
+                    ? "text-success"
+                    : "text-muted-foreground/75"
+                )}
+                aria-hidden="true"
+              />
+              <dd
+                className={cn(
+                  "truncate font-medium",
+                  availability.tone === "available"
+                    ? "text-success"
+                    : "text-muted-foreground"
+                )}
+              >
+                {availability.label}
+              </dd>
+            </div>
+          ) : null}
         </dl>
       </div>
 
@@ -208,8 +236,13 @@ export function DoctorCard({
           <span className="text-xs font-medium text-muted-foreground">
             Consultation Fee
           </span>
-          <span className="text-base font-bold tracking-tight text-foreground">
-            {feeDisplay}
+          <span
+            className={cn(
+              "text-base font-bold tracking-tight",
+              fee.isAvailable ? "text-foreground" : "text-sm font-medium text-muted-foreground"
+            )}
+          >
+            {fee.label}
           </span>
         </div>
 
@@ -218,7 +251,11 @@ export function DoctorCard({
             <Link href={profileHref}>View Profile</Link>
           </Button>
 
-          {isNonPatientAuthenticated ? (
+          {!availability.hasOpenSlots ? (
+            <Button variant="secondary" size="sm" asChild className="h-9 w-full">
+              <Link href={profileHref}>Check Schedule</Link>
+            </Button>
+          ) : isNonPatientAuthenticated ? (
             <Button
               type="button"
               variant="secondary"

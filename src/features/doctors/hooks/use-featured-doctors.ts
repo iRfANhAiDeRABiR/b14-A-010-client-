@@ -4,13 +4,18 @@ import { useQuery } from "@tanstack/react-query";
 
 import { DEMO_FEATURED_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
 import { doctorService } from "@/features/doctors/services/doctor.service";
-import type { PublicDoctor } from "@/features/doctors/types/doctor.types";
+import type {
+  DoctorFilters,
+  PublicDoctor,
+} from "@/features/doctors/types/doctor.types";
 import { isDevelopmentDemoModeEnabled } from "@/lib/env";
 
 export const DOCTOR_QUERY_KEYS = {
   all: ["doctors"] as const,
   featured: (limit: number) => ["doctors", "featured", limit] as const,
+  list: (filters: DoctorFilters) => ["doctors", "list", filters] as const,
   suggestions: (query: string) => ["doctors", "suggestions", query] as const,
+  locations: () => ["doctors", "locations"] as const,
 };
 
 export interface UseFeaturedDoctorsOptions {
