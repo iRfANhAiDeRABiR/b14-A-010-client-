@@ -21,9 +21,14 @@ const HTTP_STATUS_MESSAGES: Record<number, string> = {
   500: "An internal server error occurred. Please try again later.",
 };
 
+interface BackendErrorDetail {
+  code?: string;
+  message?: string;
+}
+
 interface BackendErrorPayload {
   message?: string;
-  error?: string;
+  error?: string | BackendErrorDetail;
   code?: string;
   errors?: Record<string, string[]> | ApiFieldError[];
 }
@@ -97,14 +102,30 @@ function normalizeAxiosError(error: AxiosError<BackendErrorPayload>): ApiClientE
       ? HTTP_STATUS_MESSAGES[500]
       : "An unexpected error occurred. Please try again.");
 
+  const nestedErrorMessage =
+    typeof payload?.error === "string"
+      ? payload.error.trim()
+      : typeof payload?.error === "object" &&
+          payload.error !== null &&
+          typeof payload.error.message === "string"
+        ? payload.error.message.trim()
+        : "";
+
+  const nestedErrorCode =
+    typeof payload?.error === "object" &&
+    payload.error !== null &&
+    typeof payload.error.code === "string"
+      ? payload.error.code
+      : undefined;
+
   const extractedMessage =
     (typeof payload?.message === "string" && payload.message.trim()) ||
-    (typeof payload?.error === "string" && payload.error.trim()) ||
+    nestedErrorMessage ||
     fallbackMessage;
 
   return new ApiClientError({
     status,
-    code: payload?.code || error.code,
+    code: payload?.code || nestedErrorCode || error.code,
     message: extractedMessage,
     errors: payload?.errors,
     isCanceled: false,

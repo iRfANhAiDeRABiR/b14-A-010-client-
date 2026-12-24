@@ -10,23 +10,33 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { Container } from "@/components/shared/container";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { PUBLIC_ROUTES } from "@/constants/routes";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { toNavAuthUser } from "@/features/auth/utils/auth.utils";
 import { cn } from "@/lib/utils";
 import type { NavAuthState } from "@/types";
 
 const SCROLL_ELEVATION_THRESHOLD = 16;
-
-const DEFAULT_AUTH_STATE: NavAuthState = {
-  user: null,
-  isLoading: false,
-};
 
 export interface NavbarProps {
   auth?: NavAuthState;
   className?: string;
 }
 
-export function Navbar({ auth = DEFAULT_AUTH_STATE, className }: NavbarProps) {
+export function Navbar({ auth: authOverride, className }: NavbarProps) {
+  const liveAuth = useAuth();
   const [isScrolled, setIsScrolled] = React.useState(false);
+
+  const auth = React.useMemo<NavAuthState>(() => {
+    if (authOverride) {
+      return authOverride;
+    }
+
+    return {
+      user: toNavAuthUser(liveAuth.user),
+      isLoading: liveAuth.isLoading,
+      onLogout: liveAuth.logout,
+    };
+  }, [authOverride, liveAuth.user, liveAuth.isLoading, liveAuth.logout]);
 
   React.useEffect(() => {
     const updateScrollState = () => {
