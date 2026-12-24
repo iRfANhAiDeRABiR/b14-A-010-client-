@@ -112,3 +112,65 @@ export function resolveDepartmentAccentKey(
 ): DepartmentAccentKey {
   return ICON_TO_ACCENT_KEY[iconKey] ?? "teal";
 }
+
+export const ADMIN_ANALYTICS_PERIOD_OPTIONS = [
+  { value: "today", label: "Today" },
+  { value: "last7days", label: "Last 7 Days" },
+  { value: "last30days", label: "Last 30 Days" },
+  { value: "last3months", label: "Last 3 Months" },
+  { value: "last6months", label: "Last 6 Months" },
+  { value: "last12months", label: "Last 12 Months" },
+  { value: "thisYear", label: "This Year" },
+  { value: "allTime", label: "All Time" },
+  { value: "custom", label: "Custom Range" },
+] as const;
+
+export const DEFAULT_ADMIN_ANALYTICS_PERIOD = "last6months" as const;
+
+export const ADMIN_BOOKING_SORT_OPTIONS = [
+  { value: "newest", label: "Newest Booking" },
+  { value: "oldest", label: "Oldest Booking" },
+  { value: "date_asc", label: "Appointment Date Ascending" },
+  { value: "date_desc", label: "Appointment Date Descending" },
+  { value: "fee_desc", label: "Highest Fee" },
+  { value: "fee_asc", label: "Lowest Fee" },
+] as const;
+
+export const ADMIN_BOOKING_DATE_PRESETS = [
+  { value: "all", label: "All Dates" },
+  { value: "today", label: "Today" },
+  { value: "upcoming", label: "Upcoming" },
+  { value: "previous", label: "Previous Appointments" },
+  { value: "custom", label: "Custom Date Range" },
+] as const;
+
+export const ADMIN_TRANSACTION_SORT_OPTIONS = [
+  { value: "newest", label: "Latest First" },
+  { value: "oldest", label: "Oldest First" },
+  { value: "amount_desc", label: "Highest Amount" },
+  { value: "amount_asc", label: "Lowest Amount" },
+] as const;
+
+export const ADMIN_TRANSACTION_DATE_PRESETS = [
+  { value: "all", label: "All Dates" },
+  { value: "today", label: "Today" },
+  { value: "last7days", label: "Last 7 Days" },
+  { value: "last30days", label: "Last 30 Days" },
+  { value: "thisMonth", label: "This Month" },
+  { value: "thisYear", label: "This Year" },
+  { value: "custom", label: "Custom Range" },
+] as const;
+
+export const ADMIN_TICKET_SORT_OPTIONS = [
+  { value: "newest", label: "Newest First" },
+  { value: "oldest", label: "Oldest First" },
+  { value: "updated_desc", label: "Recently Updated" },
+] as const;
+
+export const ADMIN_TICKET_DATE_PRESETS = [
+  { value: "all", label: "All Dates" },
+  { value: "today", label: "Today" },
+  { value: "last7days", label: "Last 7 Days" },
+  { value: "last30days", label: "Last 30 Days" },
+  { value: "custom", label: "Custom Date Range" },
+] as const;

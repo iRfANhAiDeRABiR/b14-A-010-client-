@@ -251,36 +251,31 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
         ],
       },
       {
-        label: "Appointments & Finance",
+        label: "Operations",
         items: [
           {
             label: "All Appointments",
             href: ADMIN_ROUTES.BOOKINGS,
             icon: CalendarDays,
             match: "prefix",
-            group: "Appointments & Finance",
-            available: false,
+            group: "Operations",
+            available: true,
           },
           {
             label: "Transactions",
             href: ADMIN_ROUTES.TRANSACTIONS,
             icon: ReceiptText,
             match: "prefix",
-            group: "Appointments & Finance",
-            available: false,
+            group: "Operations",
+            available: true,
           },
-        ],
-      },
-      {
-        label: "Support",
-        items: [
           {
             label: "Support Tickets",
             href: ADMIN_ROUTES.TICKETS,
             icon: MessagesSquare,
             match: "prefix",
-            group: "Support",
-            available: false,
+            group: "Operations",
+            available: true,
           },
         ],
       },
@@ -376,6 +371,16 @@ const DYNAMIC_SECTION_LABELS: readonly {
     prefix: `${ADMIN_ROUTES.DOCTORS}/`,
     sectionLabel: "Doctor Verification",
     detailLabel: "Application Review",
+  },
+  {
+    prefix: `${ADMIN_ROUTES.BOOKINGS}/`,
+    sectionLabel: "All Appointments",
+    detailLabel: "Appointment Details",
+  },
+  {
+    prefix: `${ADMIN_ROUTES.TRANSACTIONS}/`,
+    sectionLabel: "Transactions",
+    detailLabel: "Transaction Details",
   },
   {
     prefix: `${ADMIN_ROUTES.TICKETS}/`,

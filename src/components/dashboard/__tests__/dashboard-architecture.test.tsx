@@ -9,9 +9,11 @@ import { AdminOverview } from "@/components/dashboard/overview/admin-overview";
 import { OperatorOverview } from "@/components/dashboard/overview/operator-overview";
 import { PatientOverview } from "@/components/dashboard/overview/patient-overview";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { adminDepartmentsService } from "@/features/admin/services/adminDepartments.service";
+import { adminAnalyticsService } from "@/features/admin/services/adminAnalytics.service";
+import { adminAppointmentsService } from "@/features/admin/services/adminAppointments.service";
 import { adminDoctorsService } from "@/features/admin/services/adminDoctors.service";
-import { adminUsersService } from "@/features/admin/services/adminUsers.service";
+import { adminTicketsService } from "@/features/admin/services/adminTickets.service";
+import { adminTransactionsService } from "@/features/admin/services/adminTransactions.service";
 import {
   DASHBOARD_SIDEBAR_STORAGE_KEY,
   getDashboardWorkspace,
@@ -49,6 +51,7 @@ vi.mock("@/features/auth/hooks/use-auth", () => ({
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
+  useSearchParams: () => new URLSearchParams(""),
   useRouter: () => ({
     push: vi.fn(),
     replace: vi.fn(),
@@ -176,6 +179,36 @@ vi.mock("@/features/admin/services/adminDepartments.service", () => ({
     createDepartment: vi.fn(),
     updateDepartment: vi.fn(),
     deleteDepartment: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/admin/services/adminAnalytics.service", () => ({
+  adminAnalyticsService: {
+    getAnalytics: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/admin/services/adminAppointments.service", () => ({
+  adminAppointmentsService: {
+    getAppointments: vi.fn(),
+    getAppointmentDetails: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/admin/services/adminTransactions.service", () => ({
+  adminTransactionsService: {
+    getTransactions: vi.fn(),
+    getTransactionDetails: vi.fn(),
+    downloadAuthorizedReceipt: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/admin/services/adminTickets.service", () => ({
+  adminTicketsService: {
+    getTickets: vi.fn(),
+    getTicketSummary: vi.fn(),
+    getTicketDetails: vi.fn(),
+    updateTicketStatus: vi.fn(),
   },
 }));
 
@@ -311,7 +344,9 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     expect(adminItems.some((i) => i.href === "/dashboard/admin/users" && i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/departments" && i.available)).toBe(true);
-    expect(adminItems.some((i) => i.href === "/dashboard/admin/bookings" && !i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/bookings" && i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/transactions" && i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/tickets" && i.available)).toBe(true);
   });
 });
 
@@ -627,7 +662,7 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
     ).toHaveAttribute("href", "/dashboard/operator/analytics");
   });
 
-  it("renders AdminOverview with live summary metrics, active controls and scheduled Step 18 cards", async () => {
+  it("renders AdminOverview with personalized analytics KPIs, charts, recent previews and Quick Management Actions", async () => {
     mockAuthState.current = {
       user: makeUser("admin"),
       isAuthenticated: true,
@@ -636,32 +671,63 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       logout: mockLogout,
     };
 
-    vi.mocked(adminUsersService.getUsers).mockResolvedValueOnce({
-      success: true,
-      message: "OK",
-      data: [
+    vi.mocked(adminAnalyticsService.getAnalytics).mockResolvedValueOnce({
+      summary: {
+        totalRevenue: 485000,
+        revenueChangePercent: 14.2,
+        totalUsers: 18,
+        userGrowthPercent: 10.5,
+        activeAppointments: 6,
+        totalDoctors: 5,
+        pendingDoctorApplications: 2,
+        unresolvedTickets: 3,
+        activeDepartments: 6,
+        suspendedUsers: 0,
+        currency: "BDT",
+      },
+      topSpecialty: {
+        departmentId: "dept-1",
+        slug: "cardiology",
+        name: "Cardiology",
+        appointmentCount: 24,
+        percentage: 40,
+        icon: "heart-pulse",
+      },
+      revenueTrend: [{ period: "2026-12", revenue: 485000, verifiedPayments: 42 }],
+      appointmentTrend: [
+        { period: "2026-12", pending: 2, confirmed: 4, completed: 18, cancelled: 1 },
+      ],
+      appointmentStatusDistribution: [
+        { status: "Pending", count: 2 },
+        { status: "Confirmed", count: 4 },
+        { status: "Completed", count: 18 },
+        { status: "Cancelled", count: 1 },
+      ],
+      topSpecialties: [
         {
-          id: "u-1",
-          name: "Ayesha Patient",
-          email: "ayesha@caresync.test",
-          role: "patient",
-          accountStatus: "active",
-          createdAt: "2026-03-10T09:00:00.000Z",
+          departmentId: "dept-1",
+          slug: "cardiology",
+          name: "Cardiology",
+          appointmentCount: 24,
+          percentage: 40,
+          icon: "heart-pulse",
         },
       ],
-      meta: {
-        page: 1,
-        limit: 5,
-        total: 18,
-        totalPages: 4,
-      },
-      summary: {
-        totalUsers: 18,
-        patientCount: 12,
-        operatorCount: 5,
-        adminCount: 1,
-        suspendedCount: 0,
-      },
+      userGrowth: [{ period: "2026-12", newUsers: 5, newPatients: 4, newOperators: 1 }],
+    });
+
+    vi.mocked(adminAppointmentsService.getAppointments).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [],
+      meta: { page: 1, limit: 5, total: 0, totalPages: 1 },
+    });
+
+    vi.mocked(adminTransactionsService.getTransactions).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [],
+      meta: { page: 1, limit: 5, total: 0, totalPages: 1 },
     });
 
     vi.mocked(adminDoctorsService.getDoctors).mockResolvedValueOnce({
@@ -700,38 +766,24 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       },
     });
 
-    vi.mocked(adminDepartmentsService.getDepartments).mockResolvedValueOnce({
+    vi.mocked(adminTicketsService.getTickets).mockResolvedValueOnce({
       success: true,
       message: "OK",
-      data: [
-        {
-          id: "dept-1",
-          name: "Cardiology",
-          slug: "cardiology",
-          description: "Heart care",
-          icon: "heart-pulse",
-          doctorCount: 3,
-          isActive: true,
-        },
-      ],
-      summary: {
-        totalDepartments: 6,
-        activeDepartments: 6,
-        inactiveDepartments: 0,
-        assignedDoctorsCount: 12,
-      },
+      data: [],
+      meta: { page: 1, limit: 5, total: 0, totalPages: 1 },
+      summary: { total: 4, open: 2, inProgress: 1, resolved: 1 },
     });
 
     renderWithProviders(<AdminOverview />);
 
     expect(
-      screen.getByRole("heading", { name: /platform overview/i })
+      await screen.findByRole("heading", { name: /welcome back, tariqul islam/i })
     ).toBeInTheDocument();
     expect(await screen.findByText("Dr. Nusrat Jahan")).toBeInTheDocument();
-    expect(screen.getByText("Ayesha Patient")).toBeInTheDocument();
-    expect(screen.getByText("18")).toBeInTheDocument();
+    expect(screen.getAllByText("৳485,000").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("18").length).toBeGreaterThanOrEqual(1);
     expect(
-      screen.getByRole("heading", { name: "Appointment Monitoring" })
+      screen.getByRole("heading", { name: /quick management actions/i })
     ).toBeInTheDocument();
   });
 });

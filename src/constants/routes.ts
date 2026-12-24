@@ -78,6 +78,12 @@ export const ROUTE_HELPERS = {
     `${OPERATOR_ROUTES.QUEUE}/${encodeURIComponent(appointmentId)}/prescription`,
   adminDoctorDetails: (doctorId: string) =>
     `${ADMIN_ROUTES.DOCTORS}/${encodeURIComponent(doctorId)}`,
+  adminBookingDetails: (bookingId: string) =>
+    `${ADMIN_ROUTES.BOOKINGS}/${encodeURIComponent(bookingId)}`,
+  adminTransactionDetails: (transactionId: string) =>
+    `${ADMIN_ROUTES.TRANSACTIONS}/${encodeURIComponent(transactionId)}`,
+  adminTicketDetails: (ticketId: string) =>
+    `${ADMIN_ROUTES.TICKETS}/${encodeURIComponent(ticketId)}`,
   checkoutAppointment: (appointmentId: string) =>
     `/checkout/${encodeURIComponent(appointmentId)}`,
   paymentResult: (
