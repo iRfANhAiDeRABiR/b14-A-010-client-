@@ -80,6 +80,7 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       queryClient.removeQueries({ queryKey: ["operator-slots"] });
       queryClient.removeQueries({ queryKey: ["operator-slot"] });
       queryClient.removeQueries({ queryKey: ["operator-schedule-summary"] });
+      queryClient.removeQueries({ queryKey: ["operator-analytics"] });
       queryClient.removeQueries({ queryKey: ["operator-appointments"] });
       queryClient.removeQueries({ queryKey: ["operator-appointment"] });
       queryClient.removeQueries({ queryKey: ["operator-queue-summary"] });
@@ -122,6 +123,7 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       queryClient.removeQueries({ queryKey: ["operator-slots"] });
       queryClient.removeQueries({ queryKey: ["operator-slot"] });
       queryClient.removeQueries({ queryKey: ["operator-schedule-summary"] });
+      queryClient.removeQueries({ queryKey: ["operator-analytics"] });
       queryClient.removeQueries({ queryKey: ["operator-appointments"] });
       queryClient.removeQueries({ queryKey: ["operator-appointment"] });
       queryClient.removeQueries({ queryKey: ["operator-queue-summary"] });

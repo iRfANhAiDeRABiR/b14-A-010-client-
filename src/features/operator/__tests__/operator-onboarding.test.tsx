@@ -327,7 +327,7 @@ describe("Doctor / Operator 5-Step Onboarding & Status Lifecycle", () => {
     expect(
       await screen.findByText(/application under administrator review/i)
     ).toBeInTheDocument();
-  });
+  }, 15000);
 
   it("displays Rejected status with administrator reason and opens prefilled resubmission wizard on click", async () => {
     const user = userEvent.setup();

@@ -17,6 +17,7 @@ import {
 } from "@/constants/dashboard-navigation";
 import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.types";
 import { DEMO_CATALOG_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
+import { analyticsService } from "@/features/analytics/services/analytics.service";
 import { consultationService } from "@/features/consultations/services/consultation.service";
 import { operatorService } from "@/features/operator/services/operator.service";
 import { patientService } from "@/features/patient/services/patient.service";
@@ -58,6 +59,26 @@ vi.mock("next-themes", () => ({
     setTheme: vi.fn(),
   }),
 }));
+
+vi.mock("@/features/analytics/services/analytics.service", () => ({
+  analyticsService: {
+    getOperatorAnalytics: vi.fn(),
+  },
+}));
+
+vi.mock("recharts", async () => {
+  const actual = await vi.importActual<typeof import("recharts")>("recharts");
+  return {
+    ...actual,
+    ResponsiveContainer: ({
+      children,
+    }: {
+      children: React.ReactNode;
+    }) => (
+      <div style={{ width: 640, height: 220 }}>{children}</div>
+    ),
+  };
+});
 
 vi.mock("next/image", () => ({
   default: ({ alt, src }: { alt: string; src: string }) => (
@@ -254,6 +275,7 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/queue" && i.available)).toBe(true);
+    expect(operatorItems.some((i) => i.href === "/dashboard/operator/analytics" && i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
   });
 });
@@ -521,6 +543,39 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
         hasPrevPage: false,
       },
     });
+    vi.mocked(analyticsService.getOperatorAnalytics).mockResolvedValueOnce({
+      summary: {
+        totalRevenue: 18000,
+        totalAppointments: 12,
+        completedAppointments: 10,
+        confirmedAppointments: 1,
+        pendingAppointments: 0,
+        cancelledAppointments: 1,
+        upcomingAppointments: 1,
+        averageRating: 4.9,
+        totalReviews: 8,
+        paidTransactions: 11,
+        currency: "BDT",
+      },
+      monthlyRevenue: [
+        { year: 2026, month: 12, revenue: 18000, paidTransactions: 11 },
+      ],
+      monthlyAppointments: [
+        {
+          year: 2026,
+          month: 12,
+          totalAppointments: 12,
+          completedAppointments: 10,
+          cancelledAppointments: 1,
+        },
+      ],
+      appointmentStatusDistribution: [
+        { status: "Completed", count: 10 },
+        { status: "Confirmed", count: 1 },
+        { status: "Cancelled", count: 1 },
+      ],
+      recentFeedback: [],
+    });
 
     renderWithProviders(<OperatorOverview />);
 
@@ -528,9 +583,13 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       await screen.findByText(/next consultation/i)
     ).toBeInTheDocument();
     expect(screen.getAllByText("Nusrat Jahan").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("৳18,000").length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByRole("link", { name: /view full queue/i })
     ).toHaveAttribute("href", "/dashboard/operator/queue");
+    expect(
+      screen.getByRole("link", { name: /view full analytics/i })
+    ).toHaveAttribute("href", "/dashboard/operator/analytics");
   });
 
   it("renders AdminOverview with honest structural stat cards and zero fake revenue numbers", () => {

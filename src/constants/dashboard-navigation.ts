@@ -162,7 +162,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: ChartNoAxesCombined,
             match: "prefix",
             group: "Main",
-            available: false,
+            available: true,
           },
         ],
       },

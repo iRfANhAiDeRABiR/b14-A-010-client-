@@ -170,6 +170,9 @@ export function useUpdateConsultationProgress(appointmentId: string) {
       void queryClient.invalidateQueries({
         queryKey: ["patient-analytics"],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["operator-analytics"],
+      });
 
       toast.success(
         variables.consultationProgress === "In-Progress"

@@ -38,6 +38,14 @@ import {
   useOperatorAppointments,
   useOperatorQueueSummary,
 } from "@/features/consultations/hooks/use-operator-appointments";
+import { AppointmentStatusChart } from "@/features/analytics/components/appointment-status-chart";
+import { RecentFeedback } from "@/features/analytics/components/recent-feedback";
+import { RevenueOverviewChart } from "@/features/analytics/components/revenue-overview-chart";
+import { useOperatorAnalytics } from "@/features/analytics/hooks/use-operator-analytics";
+import {
+  resolveAnalyticsReportingPeriod,
+  toAnalyticsQueryFilters,
+} from "@/features/analytics/utils/analytics-period.utils";
 import { ApplicationStatus } from "@/features/operator/components/application-status";
 import { useOperatorProfile } from "@/features/operator/hooks/use-operator-profile";
 import { resolveOperatorDisplayStatus } from "@/features/operator/types/operator.types";
@@ -119,6 +127,21 @@ export function OperatorOverview() {
     }
   );
 
+  const overviewAnalyticsPeriod = React.useMemo(
+    () => resolveAnalyticsReportingPeriod({ preset: "last6months" }),
+    []
+  );
+  const overviewAnalyticsFilters = React.useMemo(
+    () => toAnalyticsQueryFilters(overviewAnalyticsPeriod),
+    [overviewAnalyticsPeriod]
+  );
+
+  const { analytics: operatorAnalytics, isPending: isAnalyticsLoading } =
+    useOperatorAnalytics({
+      filters: overviewAnalyticsFilters,
+      enabled: !isPending && eligibility.canManageSlots,
+    });
+
   const nextQueueConsultation =
     todayQueueItems.find(
       (item) => item.consultationProgress === "In-Progress"
@@ -151,12 +174,20 @@ export function OperatorOverview() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {eligibility.canManageSlots ? (
-              <Button asChild size="sm" variant="outline" className="gap-1.5">
-                <Link href={`${OPERATOR_ROUTES.SLOTS}?action=create`}>
-                  <CalendarPlus className="size-4" aria-hidden="true" />
-                  <span>Create New Slot</span>
-                </Link>
-              </Button>
+              <>
+                <Button asChild size="sm" variant="outline" className="gap-1.5">
+                  <Link href={`${OPERATOR_ROUTES.SLOTS}?action=create`}>
+                    <CalendarPlus className="size-4" aria-hidden="true" />
+                    <span>Create New Slot</span>
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="gap-1.5">
+                  <Link href={OPERATOR_ROUTES.QUEUE}>
+                    <UsersRound className="size-4" aria-hidden="true" />
+                    <span>Open Patient Queue</span>
+                  </Link>
+                </Button>
+              </>
             ) : null}
 
             <Button asChild size="sm" className="gap-1.5">
@@ -253,9 +284,28 @@ export function OperatorOverview() {
         />
         <DashboardStatCard
           icon={ChartNoAxesCombined}
-          label="Consultation Earnings"
-          value="—"
-          description="Enabled in Step 16 Analytics module"
+          label="Verified Revenue"
+          value={
+            eligibility.canManageSlots
+              ? isAnalyticsLoading && !operatorAnalytics
+                ? "—"
+                : formatCurrency(operatorAnalytics?.summary.totalRevenue ?? 0, {
+                    currency: operatorAnalytics?.summary.currency || "BDT",
+                  })
+              : "—"
+          }
+          description={
+            eligibility.canManageSlots && operatorAnalytics
+              ? operatorAnalytics.summary.averageRating !== null &&
+                operatorAnalytics.summary.totalReviews > 0
+                ? `Avg Rating ${operatorAnalytics.summary.averageRating.toFixed(1)}/5 · Open analytics`
+                : `${operatorAnalytics.summary.paidTransactions} verified payments`
+              : "Open Analytics & Earnings"
+          }
+          href={eligibility.canManageSlots ? OPERATOR_ROUTES.ANALYTICS : undefined}
+          isLoading={
+            eligibility.canManageSlots && isAnalyticsLoading && !operatorAnalytics
+          }
         />
       </div>
 
@@ -477,6 +527,45 @@ export function OperatorOverview() {
         )}
       </DashboardSection>
 
+      {/* Analytics Overview & Recent Feedback Summary */}
+      {eligibility.canManageSlots && operatorAnalytics ? (
+        <DashboardSection
+          title="Revenue & Consultation Performance"
+          description="Last 6 months verified consultation revenue, status breakdown, and recent patient feedback."
+          action={
+            <Button asChild size="sm" variant="outline" className="gap-1.5">
+              <Link href={OPERATOR_ROUTES.ANALYTICS}>
+                <span>View Full Analytics</span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          }
+        >
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
+                <RevenueOverviewChart
+                  data={operatorAnalytics.monthlyRevenue}
+                  totalRevenue={operatorAnalytics.summary.totalRevenue}
+                  currency={operatorAnalytics.summary.currency || "BDT"}
+                  groupByLabel="6 Months"
+                  periodLabel="Last 6 Months"
+                  compact
+                />
+              </div>
+              <div className="min-w-0 lg:col-span-5">
+                <AppointmentStatusChart
+                  data={operatorAnalytics.appointmentStatusDistribution}
+                  compact
+                />
+              </div>
+            </div>
+
+            <RecentFeedback feedback={operatorAnalytics.recentFeedback} />
+          </div>
+        </DashboardSection>
+      ) : null}
+
       {/* Onboarding & Workspace Quick Actions */}
       <DashboardSection
         title="Available Workspace Actions"
@@ -510,6 +599,12 @@ export function OperatorOverview() {
             href={OPERATOR_ROUTES.SLOTS}
           />
           <QuickActionCard
+            icon={ChartNoAxesCombined}
+            title="Analytics & Earnings"
+            description="Explore verified monthly revenue, appointment volumes, patient ratings, and CSV reports."
+            href={OPERATOR_ROUTES.ANALYTICS}
+          />
+          <QuickActionCard
             icon={Stethoscope}
             title="Professional Profile & Credentials"
             description="Submit qualifications, consultation fees, clinic affiliation, and protected medical licenses."
@@ -530,21 +625,7 @@ export function OperatorOverview() {
         </div>
       </DashboardSection>
 
-      {/* Upcoming Clinical Operations */}
-      <DashboardSection
-        title="Upcoming Analytics Workspace"
-        description="Revenue aggregation charts and practice performance trends launch in Step 16."
-      >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <QuickActionCard
-            icon={ChartNoAxesCombined}
-            title="Analytics & Earnings"
-            description="Track completed consultations, revenue trends, and patient ratings."
-            disabled
-            disabledBadge="Coming Soon"
-          />
-        </div>
-      </DashboardSection>
+      {/* All Operator Workspace Capabilities Complete */}
     </div>
   );
 }
