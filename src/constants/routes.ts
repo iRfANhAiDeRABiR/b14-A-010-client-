@@ -1,0 +1,83 @@
+import type { UserRole } from "@/types";
+
+export const PUBLIC_ROUTES = {
+  HOME: "/",
+  DOCTORS: "/doctors",
+  CLINICS: "/clinics",
+  HOW_IT_WORKS: "/how-it-works",
+  ABOUT: "/about",
+  CONTACT: "/contact",
+  AI_ASSISTANT: "/ai-assistant",
+} as const;
+
+export const AUTH_ROUTES = {
+  LOGIN: "/login",
+  REGISTER: "/register",
+} as const;
+
+export const PRIVATE_ROUTES = {
+  DASHBOARD: "/dashboard",
+  PROFILE: "/dashboard/profile",
+  PATIENT: "/dashboard/patient",
+  OPERATOR: "/dashboard/operator",
+  ADMIN: "/dashboard/admin",
+} as const;
+
+export const PATIENT_ROUTES = {
+  ROOT: "/dashboard/patient",
+  APPOINTMENTS: "/dashboard/patient/appointments",
+  PAYMENTS: "/dashboard/patient/payments",
+  SAVED: "/dashboard/patient/saved",
+} as const;
+
+export const OPERATOR_ROUTES = {
+  ROOT: "/dashboard/operator",
+  SLOTS: "/dashboard/operator/slots",
+  QUEUE: "/dashboard/operator/queue",
+  ANALYTICS: "/dashboard/operator/analytics",
+} as const;
+
+export const ADMIN_ROUTES = {
+  ROOT: "/dashboard/admin",
+  USERS: "/dashboard/admin/users",
+  DOCTORS: "/dashboard/admin/doctors",
+  DEPARTMENTS: "/dashboard/admin/departments",
+  BOOKINGS: "/dashboard/admin/bookings",
+  TRANSACTIONS: "/dashboard/admin/transactions",
+  TICKETS: "/dashboard/admin/tickets",
+} as const;
+
+export const PAYMENT_ROUTES = {
+  SUCCESS: "/success",
+  FAIL: "/fail",
+  CANCEL: "/cancel",
+} as const;
+
+export const ROUTE_HELPERS = {
+  doctorDetails: (id: string) =>
+    `${PUBLIC_ROUTES.DOCTORS}/${encodeURIComponent(id)}`,
+  doctorsByDepartment: (department: string) =>
+    `${PUBLIC_ROUTES.DOCTORS}?department=${encodeURIComponent(department)}`,
+  dashboardByRole: (role: UserRole): string => {
+    switch (role) {
+      case "admin":
+        return PRIVATE_ROUTES.ADMIN;
+      case "operator":
+        return PRIVATE_ROUTES.OPERATOR;
+      case "patient":
+      default:
+        return PRIVATE_ROUTES.PATIENT;
+    }
+  },
+} as const;
+
+export const ROUTES = {
+  PUBLIC: PUBLIC_ROUTES,
+  AUTH: AUTH_ROUTES,
+  PRIVATE: PRIVATE_ROUTES,
+  PATIENT: PATIENT_ROUTES,
+  OPERATOR: OPERATOR_ROUTES,
+  ADMIN: ADMIN_ROUTES,
+  PAYMENT: PAYMENT_ROUTES,
+  HELPERS: ROUTE_HELPERS,
+} as const;
