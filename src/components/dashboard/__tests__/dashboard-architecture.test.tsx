@@ -1,0 +1,348 @@
+import * as React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { DashboardShell } from "@/components/dashboard/layout/dashboard-shell";
+import { AdminOverview } from "@/components/dashboard/overview/admin-overview";
+import { OperatorOverview } from "@/components/dashboard/overview/operator-overview";
+import { PatientOverview } from "@/components/dashboard/overview/patient-overview";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  DASHBOARD_SIDEBAR_STORAGE_KEY,
+  getDashboardWorkspace,
+  isDashboardNavItemActive,
+  resolveDashboardBreadcrumbs,
+} from "@/constants/dashboard-navigation";
+import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.types";
+import { DEMO_CATALOG_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
+import { operatorService } from "@/features/operator/services/operator.service";
+import { savedDoctorService } from "@/features/saved-specialists/services/saved-doctor.service";
+
+const mockLogout = vi.fn().mockResolvedValue(undefined);
+let mockPathname = "/dashboard/patient";
+
+const mockAuthState = vi.hoisted<{ current: Partial<AuthenticationState> }>(
+  () => ({
+    current: {
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      role: null,
+      logout: vi.fn(),
+    },
+  })
+);
+
+vi.mock("@/features/auth/hooks/use-auth", () => ({
+  useAuth: () => mockAuthState.current,
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname,
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
+vi.mock("next-themes", () => ({
+  useTheme: () => ({
+    resolvedTheme: "light",
+    setTheme: vi.fn(),
+  }),
+}));
+
+vi.mock("next/image", () => ({
+  default: ({ alt, src }: { alt: string; src: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img alt={alt} src={src} />
+  ),
+}));
+
+vi.mock("sonner", () => ({
+  toast: {
+    info: vi.fn(),
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/saved-specialists/services/saved-doctor.service", () => ({
+  savedDoctorService: {
+    getSavedSpecialists: vi.fn(),
+    saveSpecialist: vi.fn(),
+    removeSavedSpecialist: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/operator/services/operator.service", () => ({
+  operatorService: {
+    getOperatorProfile: vi.fn(),
+    submitApplication: vi.fn(),
+    uploadVerificationDocument: vi.fn(),
+  },
+}));
+
+function makeUser(
+  role: AuthUser["role"],
+  overrides?: Partial<AuthUser>
+): AuthUser {
+  return {
+    id: `user-${role}-1`,
+    name:
+      role === "operator"
+        ? "Dr. Ayesha Rahman"
+        : role === "admin"
+          ? "Tariqul Islam"
+          : "Nusrat Jahan",
+    email: `${role}@caresync.test`,
+    profileImage: null,
+    role,
+    accountStatus: "active",
+    ...overrides,
+  };
+}
+
+function renderWithProviders(ui: React.ReactNode) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>{ui}</TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+describe("Dashboard navigation utilities & breadcrumbs", () => {
+  it("matches exact vs prefix navigation items accurately", () => {
+    expect(
+      isDashboardNavItemActive("/dashboard/patient", {
+        href: "/dashboard/patient",
+        match: "exact",
+      })
+    ).toBe(true);
+
+    expect(
+      isDashboardNavItemActive("/dashboard/patient/saved", {
+        href: "/dashboard/patient",
+        match: "exact",
+      })
+    ).toBe(false);
+
+    expect(
+      isDashboardNavItemActive("/dashboard/patient/saved", {
+        href: "/dashboard/patient/saved",
+        match: "prefix",
+      })
+    ).toBe(true);
+
+    expect(
+      isDashboardNavItemActive("/dashboard/operator/queue/6700abcd", {
+        href: "/dashboard/operator/queue",
+        match: "prefix",
+      })
+    ).toBe(true);
+  });
+
+  it("resolves clean human-readable breadcrumbs without exposing raw IDs", () => {
+    expect(resolveDashboardBreadcrumbs("/dashboard/patient", "patient")).toEqual([
+      { label: "Dashboard", href: "/dashboard/patient" },
+      { label: "Overview" },
+    ]);
+
+    expect(resolveDashboardBreadcrumbs("/dashboard/profile", "operator")).toEqual([
+      { label: "Dashboard", href: "/dashboard/operator" },
+      { label: "My Profile" },
+    ]);
+
+    expect(
+      resolveDashboardBreadcrumbs(
+        "/dashboard/operator/queue/66f1a2b3c4d5e6f7a8b9c0d1",
+        "operator"
+      )
+    ).toEqual([
+      { label: "Dashboard", href: "/dashboard/operator" },
+      { label: "Patient Queue", href: "/dashboard/operator/queue" },
+      { label: "Consultation Details" },
+    ]);
+  });
+
+  it("provides distinct role-specific workspaces and marks future routes unavailable", () => {
+    const patientItems = getDashboardWorkspace("patient").groups.flatMap(
+      (g) => g.items
+    );
+    const operatorItems = getDashboardWorkspace("operator").groups.flatMap(
+      (g) => g.items
+    );
+    const adminItems = getDashboardWorkspace("admin").groups.flatMap(
+      (g) => g.items
+    );
+
+    expect(patientItems.some((i) => i.href === "/dashboard/patient/saved" && i.available)).toBe(true);
+    expect(patientItems.some((i) => i.href === "/dashboard/patient/appointments" && !i.available)).toBe(true);
+    expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
+    expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && !i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
+  });
+});
+
+describe("DashboardShell layout, sidebar collapse persistence, mobile drawer & logout", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    mockPathname = "/dashboard/patient";
+    mockAuthState.current = {
+      user: makeUser("patient"),
+      isAuthenticated: true,
+      isLoading: false,
+      role: "patient",
+      logout: mockLogout,
+    };
+  });
+
+  it("renders role navigation, breadcrumbs, and persists collapsed sidebar state in localStorage", async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <DashboardShell>
+        <div>Workspace Content</div>
+      </DashboardShell>
+    );
+
+    expect(screen.getByText("Workspace Content")).toBeInTheDocument();
+    expect(screen.getByText("Saved Specialists")).toBeInTheDocument();
+    expect(screen.getByText("My Profile")).toBeInTheDocument();
+
+    // Collapse desktop sidebar -> persists under caresync-dashboard-sidebar
+    const collapseBtn = screen.getByRole("button", {
+      name: /collapse sidebar/i,
+    });
+    await user.click(collapseBtn);
+
+    expect(window.localStorage.getItem(DASHBOARD_SIDEBAR_STORAGE_KEY)).toBe(
+      "collapsed"
+    );
+    expect(
+      screen.getByRole("button", { name: /expand sidebar/i })
+    ).toBeInTheDocument();
+  });
+
+  it("opens the mobile navigation drawer and invokes logout from sidebar footer", async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <DashboardShell>
+        <div>Main area</div>
+      </DashboardShell>
+    );
+
+    const openMenuBtn = screen.getByRole("button", {
+      name: /open dashboard menu/i,
+    });
+    await user.click(openMenuBtn);
+
+    // Mobile drawer renders workspace title
+    expect(
+      (await screen.findAllByText("Patient Dashboard")).length
+    ).toBeGreaterThanOrEqual(1);
+
+    // Trigger logout from the sidebar action button
+    const logoutButtons = screen.getAllByRole("button", { name: /log out/i });
+    await user.click(logoutButtons[0]);
+    expect(mockLogout).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Role Overview Pages (Patient, Operator, Admin)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("renders PatientOverview with personalized greeting and real saved specialists count", async () => {
+    mockAuthState.current = {
+      user: makeUser("patient"),
+      isAuthenticated: true,
+      isLoading: false,
+      role: "patient",
+      logout: mockLogout,
+    };
+    vi.mocked(savedDoctorService.getSavedSpecialists).mockResolvedValueOnce([
+      { ...DEMO_CATALOG_DOCTORS[0], savedAt: "2026-12-24T00:00:00Z" },
+    ]);
+
+    renderWithProviders(<PatientOverview />);
+
+    expect(
+      screen.getByRole("heading", { name: /welcome back, nusrat/i })
+    ).toBeInTheDocument();
+    expect(await screen.findByText("1")).toBeInTheDocument();
+    expect(
+      screen.getByText(DEMO_CATALOG_DOCTORS[0].fullName)
+    ).toBeInTheDocument();
+  });
+
+  it("renders OperatorOverview without duplicating Dr. prefix and shows live verification status", async () => {
+    mockAuthState.current = {
+      user: makeUser("operator", { name: "Dr. Ayesha Rahman" }),
+      isAuthenticated: true,
+      isLoading: false,
+      role: "operator",
+      logout: mockLogout,
+    };
+    vi.mocked(operatorService.getOperatorProfile).mockResolvedValueOnce({
+      applicationStatus: "pending",
+      isVerified: false,
+      rejectionReason: null,
+      professionalTitle: "Senior Consultant",
+      departmentId: "cardiology",
+      specialization: "Cardiology",
+      experience: 10,
+      registrationNumber: "BMDC-1234",
+      biography: "Experienced cardiologist serving patients in Dhaka.",
+      medicalConditions: [],
+      qualifications: [],
+      city: "Dhaka",
+      consultationFee: 1500,
+      consultationModes: ["In-Person", "Online"],
+      documents: [],
+    });
+
+    renderWithProviders(<OperatorOverview />);
+
+    // Must NOT say "Dr. Dr. Ayesha Rahman"
+    expect(
+      screen.getByRole("heading", { name: "Welcome back, Dr. Ayesha Rahman" })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText(/application under administrator review/i)
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("renders AdminOverview with honest structural stat cards and zero fake revenue numbers", () => {
+    mockAuthState.current = {
+      user: makeUser("admin"),
+      isAuthenticated: true,
+      isLoading: false,
+      role: "admin",
+      logout: mockLogout,
+    };
+
+    renderWithProviders(<AdminOverview />);
+
+    expect(
+      screen.getByRole("heading", { name: /platform overview/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/doctor verification queue/i)).toBeInTheDocument();
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(4);
+  });
+});

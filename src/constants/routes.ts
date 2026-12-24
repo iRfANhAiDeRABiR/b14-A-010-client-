@@ -32,6 +32,7 @@ export const PATIENT_ROUTES = {
 
 export const OPERATOR_ROUTES = {
   ROOT: "/dashboard/operator",
+  PROFILE: "/dashboard/operator/profile",
   SLOTS: "/dashboard/operator/slots",
   QUEUE: "/dashboard/operator/queue",
   ANALYTICS: "/dashboard/operator/analytics",

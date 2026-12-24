@@ -20,6 +20,7 @@ export interface ProtectedRouteProps {
   allowedRoles?: readonly UserRole[];
   fallbackRedirect?: string;
   loadingLabel?: string;
+  loadingFallback?: React.ReactNode;
 }
 
 function ProtectedRouteContent({
@@ -27,6 +28,7 @@ function ProtectedRouteContent({
   allowedRoles,
   fallbackRedirect,
   loadingLabel = "Verifying your CareSync session...",
+  loadingFallback,
 }: ProtectedRouteProps) {
   const { user, status, refetchUser } = useAuth();
   const router = useRouter();
@@ -78,6 +80,10 @@ function ProtectedRouteContent({
   ]);
 
   if (status === "initializing") {
+    if (loadingFallback) {
+      return <>{loadingFallback}</>;
+    }
+
     return (
       <Container className="flex min-h-[60vh] items-center justify-center py-16">
         <LoadingSpinner size="lg" label={loadingLabel} centered />
@@ -131,13 +137,15 @@ export function ProtectedRoute(props: ProtectedRouteProps) {
   return (
     <React.Suspense
       fallback={
-        <Container className="flex min-h-[60vh] items-center justify-center py-16">
-          <LoadingSpinner
-            size="lg"
-            label={props.loadingLabel ?? "Verifying your CareSync session..."}
-            centered
-          />
-        </Container>
+        props.loadingFallback ?? (
+          <Container className="flex min-h-[60vh] items-center justify-center py-16">
+            <LoadingSpinner
+              size="lg"
+              label={props.loadingLabel ?? "Verifying your CareSync session..."}
+              centered
+            />
+          </Container>
+        )
       }
     >
       <ProtectedRouteContent {...props} />

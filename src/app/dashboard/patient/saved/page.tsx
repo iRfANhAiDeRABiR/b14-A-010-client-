@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { SavedDoctorsGrid } from "@/features/saved-specialists/components/saved-doctors-grid";
 
 export const metadata: Metadata = {
@@ -14,9 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function PatientSavedSpecialistsPage() {
-  return (
-    <ProtectedRoute allowedRoles={["patient"]}>
-      <SavedDoctorsGrid />
-    </ProtectedRoute>
-  );
+  return <SavedDoctorsGrid />;
 }

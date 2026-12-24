@@ -73,8 +73,10 @@ function AuthStateProvider({ children }: AuthProviderProps) {
   React.useEffect(() => {
     const prevId = previousUserIdRef.current;
     if (prevId && prevId !== currentUserId) {
-      // Prevent any cached private wishlist records from leaking across accounts or expired sessions
+      // Prevent any cached private user records from leaking across accounts or expired sessions
       queryClient.removeQueries({ queryKey: ["saved-specialists"] });
+      queryClient.removeQueries({ queryKey: ["profile"] });
+      queryClient.removeQueries({ queryKey: ["operator-profile"] });
     }
     previousUserIdRef.current = currentUserId;
   }, [currentUserId, queryClient]);
@@ -94,6 +96,8 @@ function AuthStateProvider({ children }: AuthProviderProps) {
     ) {
       wasAuthenticatedRef.current = false;
       queryClient.removeQueries({ queryKey: ["saved-specialists"] });
+      queryClient.removeQueries({ queryKey: ["profile"] });
+      queryClient.removeQueries({ queryKey: ["operator-profile"] });
       toast.info("Your session has expired. Please sign in again.");
     }
   }, [user, authQuery.isPending, authQuery.isError, queryClient]);
