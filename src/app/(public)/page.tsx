@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 
 import {
+  AiAssistantPromo,
   DepartmentSection,
   FeaturedDoctors,
+  FinalCta,
   HeroSection,
+  HowItWorksSection,
+  TestimonialsSection,
+  TrustMetrics,
 } from "@/components/home";
 
 export const metadata: Metadata = {
@@ -32,6 +37,11 @@ export default function HomePage() {
       <HeroSection />
       <FeaturedDoctors limit={4} />
       <DepartmentSection />
+      <HowItWorksSection />
+      <TrustMetrics />
+      <TestimonialsSection />
+      <AiAssistantPromo />
+      <FinalCta />
     </>
   );
 }

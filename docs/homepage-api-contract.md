@@ -1,18 +1,66 @@
 # CareSync Homepage & Discovery API Contract
 
-This document defines the public discovery HTTP contract between the CareSync Next.js frontend and the Express.js backend. All browser calls route through `/api/*` via Next.js rewrites to `API_ORIGIN/api/*`.
+This document defines the public homepage and discovery HTTP contract between the CareSync Next.js frontend and the Express.js backend. All browser calls route through `/api/*` via Next.js rewrites to `API_ORIGIN/api/*`.
 
 ## Endpoints
 
-### 1. Featured Medical Specialists
+### 1. Aggregated Homepage Overview (`GET /api/home`)
 
-- **Method & Path:** `GET /api/doctors/featured`
-- **Query Parameters:**
-  - `limit` (optional, default `4`, recommended `4` or `8`): Maximum number of featured specialists to return.
-- **Eligibility Rules (Backend Enforced):**
-  - Doctor account is active (`accountStatus: "active"`), approved, and verified (`isVerified: true`).
-  - Ordered by rating and review quality (top-rated specialists first).
-  - Response must **never** expose private medical license documents, storage URLs, passwords, or internal auth fields.
+Returns live homepage metrics and approved public testimonials in a single request so the frontend avoids redundant requests (shared via TanStack Query key `["homepage", "overview"]` with selectors).
+
+- **Method & Path:** `GET /api/home`
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "success": true,
+    "message": "Homepage data retrieved successfully",
+    "data": {
+      "metrics": {
+        "completedConsultations": 1248,
+        "verifiedDoctors": 86,
+        "activeDepartments": 12,
+        "satisfactionPercentage": 97.5,
+        "averageRating": 4.8,
+        "ratingCount": 426
+      },
+      "testimonials": [
+        {
+          "id": "review_id",
+          "displayName": "Nusrat A.",
+          "avatar": null,
+          "rating": 5,
+          "comment": "Public approved patient feedback.",
+          "department": "Cardiology",
+          "verifiedConsultation": true,
+          "createdAt": "2026-12-10T12:00:00.000Z"
+        }
+      ],
+      "featuredDoctors": [],
+      "departments": []
+    }
+  }
+  ```
+
+#### Metrics Calculation Rules (Backend Enforced)
+- `completedConsultations`: Count of appointments with `status: "Completed"`.
+- `verifiedDoctors`: Count of active, approved, verified specialist accounts (`role: "operator"`, `isVerified: true`, `accountStatus: "active"`).
+- `activeDepartments`: Count of active medical departments (`isActive: true`).
+- `ratingCount`: Total count of submitted patient consultation ratings.
+- `averageRating`: Mean rating (`1–5`, rounded to 1 decimal) across submitted reviews; **`null` when `ratingCount === 0`**.
+- `satisfactionPercentage`: **Formula:** `(count of reviews with rating >= 4 / ratingCount) * 100`, rounded to 1 decimal; **`null` when `ratingCount === 0`** (never return `100%` when there are zero reviews).
+
+#### Public Testimonial Privacy Policy
+- Return **only** reviews approved for public display.
+- Return **only** safe public fields: `id`, `displayName` (anonymized/public name such as `"Nusrat A."`), optional public `avatar`, `rating`, `comment`, optional `department`, `verifiedConsultation`, and `createdAt`.
+- **Never** expose patient email, phone number, appointment ID, symptoms, medical history, or private consultation notes.
+- Return `testimonials: []` when no public reviews exist.
+
+---
+
+### 2. Featured Medical Specialists (`GET /api/doctors/featured`)
+
+- **Method & Path:** `GET /api/doctors/featured?limit=4`
+- **Eligibility Rules:** Active, approved, verified doctors ordered by rating and review quality. Never expose private medical license files, storage URLs, passwords, or auth internals.
 - **Success Response (`200 OK`):**
   ```json
   {
@@ -46,51 +94,30 @@ This document defines the public discovery HTTP contract between the CareSync Ne
     ]
   }
   ```
-- **Empty State (`200 OK`):** `{ "success": true, "message": "...", "data": [] }`
-- **Rating & Fee Rules:**
-  - When a specialist has zero reviews, return `totalReviews: 0` and `averageRating: null` (or `0`); frontend displays `"No reviews yet"`.
-  - `consultationFee` is an integer amount in **BDT** (`৳`). Set `feeVariesBySlot: true` when slots carry distinct fees so the UI displays `"From ৳..."`.
 
 ---
 
-### 2. Medical Departments
+### 3. Medical Departments (`GET /api/departments`)
 
 - **Method & Path:** `GET /api/departments`
-- **Success Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "message": "Departments retrieved successfully",
-    "data": [
-      {
-        "id": "department_id",
-        "name": "Cardiology",
-        "slug": "cardiology",
-        "description": "Heart and cardiovascular care.",
-        "icon": "heart-pulse",
-        "doctorCount": 12,
-        "isActive": true
-      }
-    ]
-  }
-  ```
 - **Required Seed Departments:** `Cardiology`, `Neurology`, `Pediatrics`, `Dermatology`, `Orthopedics`, `General Medicine`.
-- **Supported Icon Keys:** `heart-pulse`, `brain`, `baby`, `sparkles`, `bone`, `stethoscope`, `activity`, `eye`, `shield-plus` (unknown keys safely fall back to `stethoscope`).
-- **Doctor Count:** Optional numeric field. Only displayed when provided as a non-negative number by the backend.
+- **Supported Icon Keys:** `heart-pulse`, `brain`, `baby`, `sparkles`, `bone`, `stethoscope`, `activity`, `eye`, `shield-plus` (unknown keys fall back safely to `stethoscope`).
+- **Doctor Count:** Optional numeric field; displayed strictly when provided by the API.
 
 ---
 
-### 3. Specialist Search & Catalog (Used by Search Suggestions & Step 06 Catalog)
+### 4. Specialist Search & Catalog (`GET /api/doctors`)
 
 - **Method & Path:** `GET /api/doctors`
-- **Query Parameters:**
-  - `search` — Doctor name, specialty, or medical condition
-  - `department` — Exact department name (e.g., `Cardiology`, `General Medicine`)
-  - `location` — City name (e.g., `Dhaka`, `Chattogram`)
-  - `minFee` / `maxFee` — Numeric BDT bounds
-  - `sort` — Sort criterion
-  - `page` / `limit` — Server-side pagination parameters
-- **Success Response (`200 OK`):** Standard `PaginatedResponse<PublicDoctor>` (`{ success, message, data: PublicDoctor[], meta: PaginationMeta }`).
+- **Query Parameters:** `search`, `department`, `location`, `minFee`, `maxFee`, `sort`, `page`, `limit`.
+- **Success Response:** `PaginatedResponse<PublicDoctor>`.
+
+---
+
+### 5. Public Clinics Directory (Prepared for Step 07)
+
+- **Method & Path:** `GET /api/clinics`
+- **Expected Fields:** `id`, `name`, `category`, `city`, `address`, `departments`, `image`, `summary`.
 
 ---
 
@@ -106,10 +133,11 @@ This document defines the public discovery HTTP contract between the CareSync Ne
 | Doctor card — View Profile | `/doctors/[doctorId]` |
 | Doctor card — Book Now (Patient) | `/book/[doctorId]` |
 | Doctor card — Book Now (Guest) | `/login?returnTo=%2Fbook%2F[doctorId]` |
+| How It Works CTA | `/how-it-works` |
+| AI Assistant Promotion CTA | `/ai-assistant` |
+| About Us / Clinics CTA | `/about`, `/clinics`, `/contact` |
 
 ## Error Response Format
-
-Matches `docs/auth-api-contract.md`:
 
 ```json
 {

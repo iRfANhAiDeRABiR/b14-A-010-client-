@@ -16,6 +16,11 @@ export {
   type BreadcrumbItem,
   type PageHeaderProps,
 } from "./page-header";
+export {
+  ScrollReveal,
+  type ScrollRevealProps,
+  type ScrollRevealVariant,
+} from "./scroll-reveal";
 export { SectionHeading, type SectionHeadingProps } from "./section-heading";
 export { StatusBadge, type StatusBadgeProps } from "./status-badge";
 export { ThemeSwitcher, type ThemeSwitcherProps } from "./theme-switcher";
