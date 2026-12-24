@@ -58,9 +58,8 @@ export function PatientQuickActions() {
         <QuickActionCard
           icon={CreditCard}
           title="Payment History & Invoices"
-          description="Transaction ledgers and PDF billing invoices will unlock here."
-          disabled
-          disabledBadge="Coming Soon"
+          description="Review verified transactions, retry unpaid holds, and download PDF receipts."
+          href={PATIENT_ROUTES.PAYMENTS}
         />
       </div>
     </DashboardSection>

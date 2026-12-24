@@ -67,7 +67,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: CreditCard,
             match: "prefix",
             group: "Main",
-            available: false,
+            available: true,
           },
           {
             label: "Saved Specialists",
@@ -368,6 +368,11 @@ const DYNAMIC_SECTION_LABELS: readonly {
     detailLabel: "Appointment Details",
   },
   {
+    prefix: `${PATIENT_ROUTES.PAYMENTS}/`,
+    sectionLabel: "Payment History",
+    detailLabel: "Transaction Details",
+  },
+  {
     prefix: `${ADMIN_ROUTES.DOCTORS}/`,
     sectionLabel: "Doctor Verification",
     detailLabel: "Application Review",
@@ -400,6 +405,23 @@ export function resolveDashboardBreadcrumbs(
       return [{ label: "Dashboard", href: homeHref }, { label: "Overview" }];
     }
     return [{ label: "Dashboard", href: homeHref }, { label: exactLabel }];
+  }
+
+  if (cleanPath.startsWith(`${PATIENT_ROUTES.PAYMENTS}/`)) {
+    if (cleanPath.endsWith("/invoice")) {
+      const transactionPath = cleanPath.slice(0, -"/invoice".length);
+      return [
+        { label: "Dashboard", href: homeHref },
+        { label: "Payment History", href: PATIENT_ROUTES.PAYMENTS },
+        { label: "Transaction Details", href: transactionPath },
+        { label: "Invoice Preview" },
+      ];
+    }
+    return [
+      { label: "Dashboard", href: homeHref },
+      { label: "Payment History", href: PATIENT_ROUTES.PAYMENTS },
+      { label: "Transaction Details" },
+    ];
   }
 
   for (const dynamicMatch of DYNAMIC_SECTION_LABELS) {

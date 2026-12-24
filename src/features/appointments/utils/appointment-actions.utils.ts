@@ -90,8 +90,7 @@ export function getAppointmentActions(
     (isCompleted || isCancelled || isExpiredPending) &&
     Boolean(appointment.doctor.id);
 
-  // Paid receipt download activates in Client Step 13
-  const canDownloadReceipt = false;
+  const canDownloadReceipt = isConfirmedPaid && Boolean(appointment.paymentId);
 
   return {
     isExpiredPending,

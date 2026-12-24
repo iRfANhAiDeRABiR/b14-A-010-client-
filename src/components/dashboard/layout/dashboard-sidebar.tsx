@@ -38,7 +38,7 @@ export function DashboardSidebar({
     <aside
       aria-label={`${workspace.workspaceTitle} sidebar`}
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 ease-out lg:flex",
+        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 ease-out lg:flex print:hidden",
         collapsed ? "w-[78px]" : "w-[264px]"
       )}
     >

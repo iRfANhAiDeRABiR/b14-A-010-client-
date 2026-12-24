@@ -1,6 +1,7 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.types";
@@ -43,6 +44,7 @@ vi.mock("@/features/payments/services/payment.service", () => ({
   paymentService: {
     initiatePayment: vi.fn(),
     getPaymentStatus: vi.fn(),
+    downloadPaymentReceipt: vi.fn(),
   },
 }));
 
@@ -281,5 +283,53 @@ describe("Payment Verification & /success, /fail, /cancel Reconciliation", () =>
     expect(
       screen.getByRole("link", { name: /contact payment support/i })
     ).toHaveAttribute("href", "/contact?subject=payment");
+  });
+
+  it("enables Download PDF Receipt, View Invoice, and View Payment History on verified /success (Scenario 07)", async () => {
+    const user = userEvent.setup();
+    const createUrlSpy = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:success-receipt");
+    const revokeUrlSpy = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+
+    mockSearchParams = new URLSearchParams("ref=CS-REF-501");
+    vi.mocked(paymentService.getPaymentStatus).mockResolvedValueOnce(
+      makePaymentRecord({
+        invoiceNumber: "INV-2026-501",
+      })
+    );
+    vi.mocked(paymentService.downloadPaymentReceipt).mockResolvedValueOnce({
+      blob: new Blob(["%PDF-1.4"], { type: "application/pdf" }),
+      filename: "CareSync-Invoice-INV-2026-501.pdf",
+    });
+
+    renderWithClient(<PaymentResultLayout routeHint="success" />);
+
+    const downloadBtn = await screen.findByRole("button", {
+      name: /download pdf receipt/i,
+    });
+    expect(
+      screen.getByRole("link", { name: /view invoice/i })
+    ).toHaveAttribute("href", "/dashboard/patient/payments/pay-501/invoice");
+    expect(
+      screen.getByRole("link", { name: /view payment history/i })
+    ).toHaveAttribute("href", "/dashboard/patient/payments");
+
+    await user.click(downloadBtn);
+    await waitFor(() => {
+      expect(paymentService.downloadPaymentReceipt).toHaveBeenCalledWith(
+        "pay-501",
+        "CareSync-Invoice-INV-2026-501.pdf"
+      );
+    });
+
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+    clickSpy.mockRestore();
   });
 });

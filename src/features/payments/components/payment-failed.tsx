@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { PUBLIC_ROUTES, ROUTE_HELPERS } from "@/constants/routes";
+import { PATIENT_ROUTES, PUBLIC_ROUTES, ROUTE_HELPERS } from "@/constants/routes";
 import { TransactionReference } from "@/features/payments/components/transaction-reference";
 import type { PaymentStatusRecord } from "@/features/payments/types/payment.types";
 import { canRetryFromPaymentRecord } from "@/features/payments/utils/payment-status.utils";
@@ -115,9 +115,17 @@ export function PaymentFailed({ payment }: PaymentFailedProps) {
         )}
 
         <Button asChild variant="outline">
-          <Link href={ROUTE_HELPERS.bookingConfirmation(payment.appointmentId)}>
+          <Link
+            href={ROUTE_HELPERS.patientAppointmentDetails(
+              payment.appointmentId
+            )}
+          >
             View Appointment
           </Link>
+        </Button>
+
+        <Button asChild variant="outline">
+          <Link href={PATIENT_ROUTES.PAYMENTS}>Payment History</Link>
         </Button>
 
         <Button asChild variant="ghost" className="gap-1.5 text-primary">

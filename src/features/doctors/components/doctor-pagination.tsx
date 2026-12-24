@@ -54,6 +54,9 @@ export interface DoctorPaginationProps {
   total: number;
   totalPages: number;
   isUpdating?: boolean;
+  pageSizeOptions?: readonly number[];
+  defaultPageSize?: number;
+  entityLabel?: string;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
 }
@@ -64,12 +67,15 @@ export function DoctorPagination({
   total,
   totalPages,
   isUpdating = false,
+  pageSizeOptions = DOCTOR_PAGE_SIZE_OPTIONS,
+  defaultPageSize = DEFAULT_DOCTOR_LIMIT,
+  entityLabel = "Specialists",
   onPageChange,
   onLimitChange,
 }: DoctorPaginationProps) {
   const showPageButtons = totalPages > 1;
   const showPageSizeSelector =
-    total > DEFAULT_DOCTOR_LIMIT || limit !== DEFAULT_DOCTOR_LIMIT;
+    total > defaultPageSize || limit !== defaultPageSize;
 
   if (!showPageButtons && !showPageSizeSelector) {
     return null;
@@ -94,13 +100,13 @@ export function DoctorPagination({
             <SelectTrigger
               id="doctor-page-size-select"
               size="sm"
-              aria-label="Specialists per page"
+              aria-label={`${entityLabel} per page`}
               className="h-8 w-[76px]"
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper">
-              {DOCTOR_PAGE_SIZE_OPTIONS.map((size) => (
+              {pageSizeOptions.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {size}
                 </SelectItem>
@@ -114,7 +120,7 @@ export function DoctorPagination({
 
       {showPageButtons ? (
         <nav
-          aria-label="Specialist results pagination"
+          aria-label={`${entityLabel} pagination`}
           className="flex items-center gap-1.5"
         >
           <Button

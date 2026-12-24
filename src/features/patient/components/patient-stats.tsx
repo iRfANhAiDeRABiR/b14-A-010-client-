@@ -13,24 +13,29 @@ import { DashboardStatCard } from "@/components/dashboard/shared/dashboard-stat-
 import { Button } from "@/components/ui/button";
 import { PATIENT_ROUTES } from "@/constants/routes";
 import type { PatientAnalyticsSummary } from "@/features/patient/types/patient.types";
+import type { PatientPaymentSummary } from "@/features/payments/types/payment.types";
 import { formatCurrency } from "@/utils";
 
 export interface PatientStatsProps {
   analytics: PatientAnalyticsSummary | null;
+  paymentSummary?: PatientPaymentSummary | null;
   savedCountFallback: number;
   isLoading: boolean;
 }
 
 export function PatientStats({
   analytics,
+  paymentSummary,
   savedCountFallback,
   isLoading,
 }: PatientStatsProps) {
   const upcomingCount = analytics?.upcomingAppointments ?? 0;
   const completedCount = analytics?.completedAppointments ?? 0;
-  const totalPaid = analytics?.totalPaidAmount ?? 0;
+  const totalPaid =
+    paymentSummary?.totalPaidAmount ?? analytics?.totalPaidAmount ?? 0;
   const savedSpecialists = analytics?.savedSpecialists ?? savedCountFallback;
-  const pendingPayments = analytics?.pendingPayments ?? 0;
+  const pendingPayments =
+    analytics?.pendingPayments ?? paymentSummary?.pendingPaymentCount ?? 0;
 
   return (
     <div className="space-y-3">
@@ -55,7 +60,8 @@ export function PatientStats({
           icon={CreditCard}
           label="Total Consultation Spend"
           value={isLoading ? "—" : formatCurrency(totalPaid)}
-          description="Verified paid appointments"
+          description="View payment history & receipts"
+          href={PATIENT_ROUTES.PAYMENTS}
           isLoading={isLoading}
         />
         <DashboardStatCard

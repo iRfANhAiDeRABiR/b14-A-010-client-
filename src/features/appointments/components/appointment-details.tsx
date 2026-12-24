@@ -40,6 +40,7 @@ import {
 } from "@/features/appointments/utils/availability.utils";
 import { getSlotDateInDhaka } from "@/features/appointments/utils/booking.utils";
 import { TransactionReference } from "@/features/payments/components/transaction-reference";
+import { TransactionSummary } from "@/features/payments/components/transaction-summary";
 import { ConsultationNotes } from "@/features/prescriptions/components/consultation-notes";
 import { PrescriptionCard } from "@/features/prescriptions/components/prescription-card";
 import {
@@ -47,7 +48,6 @@ import {
   ReviewFormPanel,
 } from "@/features/reviews/components/review-dialog";
 import { SubmittedReview } from "@/features/reviews/components/submitted-review";
-import { formatCurrency, formatDate } from "@/utils";
 
 export interface AppointmentDetailsProps {
   appointmentId: string;
@@ -369,43 +369,22 @@ export function AppointmentDetails({ appointmentId }: AppointmentDetailsProps) {
         <div className="space-y-6 lg:col-span-5">
           <DashboardSection title="Payment Summary">
             <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-2xs">
-              <dl className="space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Consultation Fee</dt>
-                  <dd className="font-semibold text-foreground">
-                    {formatCurrency(appointment.consultationFee)}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Payment Status</dt>
-                  <dd>
-                    <StatusBadge status={appointment.paymentStatus} />
-                  </dd>
-                </div>
-                {appointment.paidAt ? (
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted-foreground">Verified Paid At</dt>
-                    <dd className="font-medium text-foreground">
-                      {formatDate(appointment.paidAt)}
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
+              <TransactionSummary
+                paymentId={appointment.paymentId}
+                paymentReference={appointment.paymentReference}
+                transactionId={appointment.transactionId}
+                paymentStatus={appointment.paymentStatus}
+                amount={appointment.consultationFee}
+                currency={appointment.currency}
+                paidAt={appointment.paidAt}
+              />
 
-              {appointment.transactionId ? (
-                <TransactionReference
-                  label="Transaction ID"
-                  value={appointment.transactionId}
-                  copiedToastMessage="Transaction ID copied."
-                />
-              ) : null}
-
-              {appointment.paymentReference ? (
-                <TransactionReference
-                  label="Payment Reference"
-                  value={appointment.paymentReference}
-                  copiedToastMessage="Payment reference copied."
-                />
+              {actions.canCompletePayment ? (
+                <Button asChild size="sm" className="w-full gap-1.5">
+                  <Link href={ROUTE_HELPERS.checkoutAppointment(appointment.id)}>
+                    <span>Complete Payment</span>
+                  </Link>
+                </Button>
               ) : null}
 
               <Separator />

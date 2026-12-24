@@ -121,9 +121,12 @@ Retrieves the authoritative backend-verified payment and appointment status usin
 
 ---
 
-### 3.3 Planned Patient Payment History & Receipt Endpoints (Step 13)
-- `GET /api/payments` — Paginated payment history for authenticated patient (and audited view for Admin in Step 18).
-- `GET /api/payments/:id` — Single payment record detail.
+### 3.3 Patient Payment History, Details & Receipt Endpoints (Step 13)
+Implemented across `docs/payment-history-api-contract.md` and `docs/invoice-api-contract.md`:
+- `GET /api/payments/summary` — Verified patient financial totals in `Asia/Dhaka` month boundaries.
+- `GET /api/payments` — Filtered, sorted, server-paginated patient transaction history.
+- `GET /api/payments/:id` — Single verified payment record detail.
+- `GET /api/payments/:id/invoice` — Immutable consultation invoice metadata snapshot.
 - `GET /api/payments/:id/receipt` — Authenticated downloadable PDF consultation invoice (`application/pdf`).
 
 ---

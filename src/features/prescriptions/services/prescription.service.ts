@@ -1,10 +1,13 @@
 import { api, type DownloadPdfResult } from "@/lib/api";
+import { triggerAuthenticatedBlobDownload } from "@/lib/download.utils";
 import type {
   ConsultationNoteDocument,
   ConsultationNotesResponse,
   PrescriptionRecord,
   PrescriptionResponse,
 } from "@/features/prescriptions/types/prescription.types";
+
+export { triggerAuthenticatedBlobDownload };
 
 const PRESCRIPTION_ENDPOINTS = {
   PRESCRIPTION: (appointmentId: string) =>
@@ -65,30 +68,3 @@ export const prescriptionService = {
     );
   },
 };
-
-/**
- * Triggers a safe browser file download from an authenticated Blob and immediately
- * schedules temporary object URL cleanup to prevent memory leaks.
- */
-export function triggerAuthenticatedBlobDownload(
-  blob: Blob,
-  filename: string
-): void {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return;
-  }
-
-  const safeName = filename.replace(/[/\\?%*:|"<>]/g, "-").trim() || "document.pdf";
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = safeName;
-  anchor.rel = "noopener noreferrer";
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-
-  window.setTimeout(() => {
-    URL.revokeObjectURL(objectUrl);
-  }, 1000);
-}

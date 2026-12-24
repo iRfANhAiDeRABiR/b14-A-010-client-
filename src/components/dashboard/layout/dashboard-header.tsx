@@ -165,7 +165,7 @@ export function DashboardHeader({
   const workspace = getDashboardWorkspace(user.role);
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8 print:hidden">
       {/* Left: Mobile Trigger + Compact Mobile Logo OR Desktop Breadcrumbs */}
       <div className="flex min-w-0 items-center gap-3">
         <DashboardMobileNav

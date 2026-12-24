@@ -15,9 +15,12 @@ import { PatientQuickActions } from "@/features/patient/components/patient-quick
 import { PatientStats } from "@/features/patient/components/patient-stats";
 import { PatientWelcome } from "@/features/patient/components/patient-welcome";
 import { RecentConsultations } from "@/features/patient/components/recent-consultations";
+import { RecentPaymentsPreview } from "@/features/patient/components/recent-payments-preview";
 import { SavedDoctorsPreview } from "@/features/patient/components/saved-doctors-preview";
 import { UpcomingAppointments } from "@/features/patient/components/upcoming-appointments";
 import { usePatientAnalytics } from "@/features/patient/hooks/use-patient-analytics";
+import { usePaymentHistory } from "@/features/payments/hooks/use-payment-history";
+import { usePaymentSummary } from "@/features/payments/hooks/use-payment-summary";
 import { useSavedDoctors } from "@/features/saved-specialists/hooks/use-saved-doctors";
 
 export function PatientDashboard() {
@@ -32,6 +35,16 @@ export function PatientDashboard() {
   } = usePatientAnalytics();
   const { savedDoctors, count: savedCount, isLoading: isSavedLoading } =
     useSavedDoctors();
+  const { summary: paymentSummary } = usePaymentSummary();
+  const {
+    payments: recentPayments,
+    isPending: isRecentPaymentsLoading,
+    isError: isRecentPaymentsError,
+  } = usePaymentHistory({
+    sort: "newest",
+    page: 1,
+    limit: 3,
+  });
   const {
     mutate: openMeeting,
     isPending: isOpeningMeeting,
@@ -70,6 +83,7 @@ export function PatientDashboard() {
 
       <PatientStats
         analytics={analytics}
+        paymentSummary={paymentSummary}
         savedCountFallback={savedCount}
         isLoading={isAnalyticsPending && !analytics}
       />
@@ -95,6 +109,12 @@ export function PatientDashboard() {
           }}
         />
       </div>
+
+      <RecentPaymentsPreview
+        payments={recentPayments}
+        isLoading={isRecentPaymentsLoading && recentPayments.length === 0}
+        isError={isRecentPaymentsError}
+      />
 
       <SavedDoctorsPreview
         doctors={savedDoctors}

@@ -14,10 +14,20 @@ import { isDevelopmentDemoModeEnabled } from "@/lib/env";
 
 export const PAYMENT_QUERY_KEYS = {
   all: ["payments"] as const,
-  status: (userId: string, reference: string) =>
-    ["payment-status", userId, reference] as const,
+  historyRoot: ["payment-history"] as const,
+  history: (userId: string, filters: unknown) =>
+    ["payment-history", userId, filters] as const,
+  summaryRoot: ["payment-summary"] as const,
+  summary: (userId: string) => ["payment-summary", userId] as const,
+  detailRoot: ["payment-details"] as const,
   detail: (userId: string, paymentId: string) =>
     ["payment-details", userId, paymentId] as const,
+  invoiceRoot: ["invoice-details"] as const,
+  invoice: (userId: string, paymentId: string) =>
+    ["invoice-details", userId, paymentId] as const,
+  statusRoot: ["payment-status"] as const,
+  status: (userId: string, reference: string) =>
+    ["payment-status", userId, reference] as const,
 };
 
 export interface UsePaymentStatusOptions {
@@ -92,6 +102,18 @@ export function usePaymentStatus({
     });
     void queryClient.invalidateQueries({
       queryKey: PAYMENT_QUERY_KEYS.all,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: PAYMENT_QUERY_KEYS.historyRoot,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: PAYMENT_QUERY_KEYS.summaryRoot,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: PAYMENT_QUERY_KEYS.detailRoot,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: PAYMENT_QUERY_KEYS.invoiceRoot,
     });
     if (paymentRecord.doctor?.id) {
       void queryClient.invalidateQueries({

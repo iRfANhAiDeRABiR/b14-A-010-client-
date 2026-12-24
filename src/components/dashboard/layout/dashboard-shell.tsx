@@ -35,10 +35,10 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const isLoggingOut = logoutInFlight || isPending;
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen bg-background text-foreground print:block print:min-h-0 print:bg-white print:text-black">
       <a
         href="#dashboard-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground print:hidden"
       >
         Skip to dashboard content
       </a>
@@ -51,7 +51,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         isLoggingOut={isLoggingOut}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
         <DashboardHeader
           user={user}
           onLogout={handleLogout}
@@ -61,9 +61,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
         <main
           id="dashboard-main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 sm:py-7 lg:px-8 lg:py-8"
+          className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 sm:py-7 lg:px-8 lg:py-8 print:p-0"
         >
-          <div className="mx-auto w-full max-w-[1280px] min-w-0">
+          <div className="mx-auto w-full max-w-[1280px] min-w-0 print:max-w-none">
             {children}
           </div>
         </main>

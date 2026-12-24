@@ -168,6 +168,20 @@ export function AppointmentActions({
               </DropdownMenuItem>
             ) : null}
 
+            {actions.canDownloadReceipt && appointment.paymentId ? (
+              <DropdownMenuItem asChild>
+                <Link
+                  href={ROUTE_HELPERS.patientPaymentInvoice(
+                    appointment.paymentId
+                  )}
+                  className="flex items-center gap-2"
+                >
+                  <CreditCard className="size-4" aria-hidden="true" />
+                  <span>View Payment Invoice</span>
+                </Link>
+              </DropdownMenuItem>
+            ) : null}
+
             {actions.canLeaveReview ? (
               onRequestReview ? (
                 <DropdownMenuItem
@@ -268,6 +282,15 @@ export function AppointmentActions({
           <Link href={`${detailHref}#prescription`}>
             <FileText className="size-3.5" aria-hidden="true" />
             <span>Prescription</span>
+          </Link>
+        </Button>
+      ) : null}
+
+      {actions.canDownloadReceipt && appointment.paymentId ? (
+        <Button asChild size="sm" variant="outline" className="gap-1.5">
+          <Link href={ROUTE_HELPERS.patientPaymentInvoice(appointment.paymentId)}>
+            <CreditCard className="size-3.5" aria-hidden="true" />
+            <span>View Invoice</span>
           </Link>
         </Button>
       ) : null}

@@ -13,6 +13,7 @@ import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.t
 import { DEMO_CATALOG_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
 import { PatientDashboard } from "@/features/patient/components/patient-dashboard";
 import { patientService } from "@/features/patient/services/patient.service";
+import { paymentService } from "@/features/payments/services/payment.service";
 import { savedDoctorService } from "@/features/saved-specialists/services/saved-doctor.service";
 import { ApiClientError } from "@/lib/api";
 
@@ -76,6 +77,14 @@ vi.mock("@/features/appointments/services/appointment.service", () => ({
     getAppointmentById: vi.fn(),
     cancelAppointment: vi.fn(),
     getAppointmentMeeting: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/payments/services/payment.service", () => ({
+  paymentService: {
+    getPaymentSummary: vi.fn(),
+    getPaymentHistory: vi.fn(),
+    downloadPaymentReceipt: vi.fn(),
   },
 }));
 
@@ -150,6 +159,47 @@ describe("PatientDashboard Overview & Meeting Verification", () => {
     vi.mocked(savedDoctorService.getSavedSpecialists).mockResolvedValue([
       { ...DEMO_CATALOG_DOCTORS[1], savedAt: "2026-12-20T00:00:00Z" },
     ]);
+    vi.mocked(paymentService.getPaymentSummary).mockResolvedValue({
+      totalPaidAmount: 4500,
+      paidTransactionCount: 3,
+      pendingPaymentCount: 1,
+      currentMonthPaidAmount: 1500,
+      currency: "BDT",
+    });
+    vi.mocked(paymentService.getPaymentHistory).mockResolvedValue({
+      success: true,
+      message: "Loaded",
+      data: [
+        {
+          id: "pay-recent-1",
+          transactionId: "CS-SSL-5501",
+          appointmentId: "apt-online-1",
+          appointmentReference: "CS-APT-5001",
+          doctor: {
+            id: DEMO_CATALOG_DOCTORS[0].id,
+            name: DEMO_CATALOG_DOCTORS[0].fullName,
+            department: DEMO_CATALOG_DOCTORS[0].department.name,
+          },
+          appointmentStatus: "Confirmed",
+          paymentStatus: "Paid",
+          gatewayStatus: "SUCCESS",
+          amount: 1500,
+          currency: "BDT",
+          paidAt: "2026-12-24T10:00:00Z",
+          createdAt: "2026-12-24T09:58:00Z",
+          receiptAvailable: true,
+          canRetry: false,
+        },
+      ],
+      meta: {
+        page: 1,
+        limit: 3,
+        total: 1,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    });
   });
 
   it("renders analytics metrics, pending payment notice, next appointment, and opens verified HTTPS meeting link", async () => {
@@ -197,6 +247,7 @@ describe("PatientDashboard Overview & Meeting Verification", () => {
     expect(screen.getByText(/you have 1 pending reservation awaiting payment/i)).toBeInTheDocument();
     expect(screen.getByText(/CS-APT-5001/)).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
+    expect(await screen.findByText("CS-SSL-5501")).toBeInTheDocument();
 
     const joinButtons = screen.getAllByRole("button", {
       name: /join( consultation)?/i,

@@ -5,21 +5,14 @@ import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export interface TransactionReferenceProps {
-  label: string;
-  value: string;
-  copiedToastMessage?: string;
-  className?: string;
-}
-
-export function TransactionReference({
-  label,
-  value,
-  copiedToastMessage,
-  className,
-}: TransactionReferenceProps) {
+function useCopyToClipboard(label: string, copiedToastMessage?: string) {
   const [copied, setCopied] = React.useState(false);
   const resetTimerRef = React.useRef<number | null>(null);
 
@@ -33,7 +26,7 @@ export function TransactionReference({
 
   const toastText = copiedToastMessage ?? `${label} copied.`;
 
-  const handleCopy = async () => {
+  const copy = async (value: string) => {
     if (
       typeof navigator === "undefined" ||
       !navigator.clipboard ||
@@ -66,6 +59,69 @@ export function TransactionReference({
     }
   };
 
+  return { copied, copy };
+}
+
+export interface CopyReferenceButtonProps {
+  label: string;
+  value: string;
+  copiedToastMessage?: string;
+  className?: string;
+}
+
+export function CopyReferenceButton({
+  label,
+  value,
+  copiedToastMessage,
+  className,
+}: CopyReferenceButtonProps) {
+  const { copied, copy } = useCopyToClipboard(label, copiedToastMessage);
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          onClick={() => {
+            void copy(value);
+          }}
+          aria-label={copied ? `${label} copied` : `Copy ${label} ${value}`}
+          className={cn(
+            "text-muted-foreground hover:text-foreground",
+            className
+          )}
+        >
+          {copied ? (
+            <Check className="size-3.5 text-success" aria-hidden="true" />
+          ) : (
+            <Copy className="size-3.5" aria-hidden="true" />
+          )}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{copied ? "Copied" : `Copy ${label}`}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+export interface TransactionReferenceProps {
+  label: string;
+  value: string;
+  copiedToastMessage?: string;
+  className?: string;
+}
+
+export function TransactionReference({
+  label,
+  value,
+  copiedToastMessage,
+  className,
+}: TransactionReferenceProps) {
+  const { copied, copy } = useCopyToClipboard(label, copiedToastMessage);
+
   return (
     <div className={cn("space-y-1.5", className)}>
       <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -81,7 +137,7 @@ export function TransactionReference({
           variant="outline"
           size="sm"
           onClick={() => {
-            void handleCopy();
+            void copy(value);
           }}
           aria-label={copied ? `${label} copied` : `Copy ${label} ${value}`}
           className="h-8 shrink-0 gap-1.5 bg-card"

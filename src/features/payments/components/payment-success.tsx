@@ -7,10 +7,11 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  Download,
+  FileText,
   Headphones,
   Home,
   Hospital,
+  ReceiptText,
   Stethoscope,
   Video,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import {
   formatSlotTimeRange,
 } from "@/features/appointments/utils/availability.utils";
 import { getSlotDateInDhaka } from "@/features/appointments/utils/booking.utils";
+import { InvoiceDownloadButton } from "@/features/payments/components/invoice-download-button";
 import { TransactionReference } from "@/features/payments/components/transaction-reference";
 import type { PaymentStatusRecord } from "@/features/payments/types/payment.types";
 import { formatCurrency, formatDate } from "@/utils";
@@ -233,18 +235,32 @@ export function PaymentSuccess({
             <Link href={PATIENT_ROUTES.APPOINTMENTS}>View My Appointments</Link>
           </Button>
 
-          {!requiresReconciliation ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled
-              title="Downloadable PDF invoices activate in Step 13"
-              className="gap-1.5"
-            >
-              <Download className="size-4" aria-hidden="true" />
-              <span>Download Receipt (Step 13)</span>
-            </Button>
+          {!requiresReconciliation && payment.paymentId ? (
+            <>
+              <InvoiceDownloadButton
+                paymentId={payment.paymentId}
+                invoiceNumber={payment.invoiceNumber}
+                transactionId={payment.transactionId}
+                isPaid={payment.paymentStatus === "Paid"}
+              />
+
+              <Button asChild variant="outline" className="gap-1.5">
+                <Link
+                  href={ROUTE_HELPERS.patientPaymentInvoice(payment.paymentId)}
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  <span>View Invoice</span>
+                </Link>
+              </Button>
+            </>
           ) : null}
+
+          <Button asChild variant="outline" className="gap-1.5">
+            <Link href={PATIENT_ROUTES.PAYMENTS}>
+              <ReceiptText className="size-4" aria-hidden="true" />
+              <span>View Payment History</span>
+            </Link>
+          </Button>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-1 text-xs">

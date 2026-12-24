@@ -19,6 +19,7 @@ import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.t
 import { DEMO_CATALOG_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
 import { operatorService } from "@/features/operator/services/operator.service";
 import { patientService } from "@/features/patient/services/patient.service";
+import { paymentService } from "@/features/payments/services/payment.service";
 import { savedDoctorService } from "@/features/saved-specialists/services/saved-doctor.service";
 
 const mockLogout = vi.fn().mockResolvedValue(undefined);
@@ -90,6 +91,14 @@ vi.mock("@/features/operator/services/operator.service", () => ({
 vi.mock("@/features/patient/services/patient.service", () => ({
   patientService: {
     getPatientAnalytics: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/payments/services/payment.service", () => ({
+  paymentService: {
+    getPaymentSummary: vi.fn(),
+    getPaymentHistory: vi.fn(),
+    downloadPaymentReceipt: vi.fn(),
   },
 }));
 
@@ -180,6 +189,21 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
       { label: "Patient Queue", href: "/dashboard/operator/queue" },
       { label: "Consultation Details" },
     ]);
+
+    expect(
+      resolveDashboardBreadcrumbs(
+        "/dashboard/patient/payments/pay_6702/invoice",
+        "patient"
+      )
+    ).toEqual([
+      { label: "Dashboard", href: "/dashboard/patient" },
+      { label: "Payment History", href: "/dashboard/patient/payments" },
+      {
+        label: "Transaction Details",
+        href: "/dashboard/patient/payments/pay_6702",
+      },
+      { label: "Invoice Preview" },
+    ]);
   });
 
   it("provides distinct role-specific workspaces and marks future routes unavailable", () => {
@@ -195,6 +219,7 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
 
     expect(patientItems.some((i) => i.href === "/dashboard/patient/saved" && i.available)).toBe(true);
     expect(patientItems.some((i) => i.href === "/dashboard/patient/appointments" && i.available)).toBe(true);
+    expect(patientItems.some((i) => i.href === "/dashboard/patient/payments" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && !i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
@@ -290,6 +315,26 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       nextAppointment: null,
       upcomingList: [],
       recentAppointments: [],
+    });
+    vi.mocked(paymentService.getPaymentSummary).mockResolvedValueOnce({
+      totalPaidAmount: 0,
+      paidTransactionCount: 0,
+      pendingPaymentCount: 0,
+      currentMonthPaidAmount: 0,
+      currency: "BDT",
+    });
+    vi.mocked(paymentService.getPaymentHistory).mockResolvedValueOnce({
+      success: true,
+      message: "Loaded",
+      data: [],
+      meta: {
+        page: 1,
+        limit: 3,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
     });
     vi.mocked(savedDoctorService.getSavedSpecialists).mockResolvedValueOnce([
       { ...DEMO_CATALOG_DOCTORS[0], savedAt: "2026-12-24T00:00:00Z" },
