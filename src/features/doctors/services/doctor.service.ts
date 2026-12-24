@@ -1,17 +1,25 @@
 import { api } from "@/lib/api";
 import type {
+  DoctorDetail,
+  DoctorDetailResponse,
   DoctorLocationsResponse,
+  DoctorReviewSortOption,
+  DoctorReviewsResponse,
   DoctorSearchParams,
   DoctorSearchResponse,
   DoctorSuggestionsData,
   DoctorSuggestionsResponse,
   FeaturedDoctorsResponse,
   PublicDoctor,
+  RelatedDoctorsResponse,
 } from "@/features/doctors/types/doctor.types";
 
 const DOCTOR_ENDPOINTS = {
   FEATURED: "/doctors/featured",
   LIST: "/doctors",
+  DETAIL: (id: string) => `/doctors/${encodeURIComponent(id)}`,
+  REVIEWS: (id: string) => `/doctors/${encodeURIComponent(id)}/reviews`,
+  RELATED: (id: string) => `/doctors/${encodeURIComponent(id)}/related`,
   SUGGESTIONS: "/doctors/suggestions",
   LOCATIONS: "/doctors/locations",
 } as const;
@@ -49,6 +57,12 @@ export const doctorService = {
     }
     if (params.location?.trim()) {
       cleanParams.location = params.location.trim();
+    }
+    if (params.clinicId?.trim()) {
+      cleanParams.clinicId = params.clinicId.trim();
+    }
+    if (params.excludeId?.trim()) {
+      cleanParams.excludeId = params.excludeId.trim();
     }
     if (
       typeof params.minFee === "number" &&
@@ -88,6 +102,57 @@ export const doctorService = {
       params: cleanParams,
       signal,
     });
+  },
+
+  async getDoctorById(
+    doctorId: string,
+    signal?: AbortSignal
+  ): Promise<DoctorDetail> {
+    const response = await api.get<DoctorDetailResponse>(
+      DOCTOR_ENDPOINTS.DETAIL(doctorId),
+      { signal }
+    );
+    return response.data;
+  },
+
+  async getDoctorReviews(
+    doctorId: string,
+    params: {
+      page?: number;
+      limit?: number;
+      sort?: DoctorReviewSortOption;
+    } = {},
+    signal?: AbortSignal
+  ): Promise<DoctorReviewsResponse> {
+    const cleanParams: Record<string, string | number> = {
+      page: params.page ?? 1,
+      limit: params.limit ?? 5,
+    };
+
+    if (params.sort) {
+      cleanParams.sort = params.sort;
+    }
+
+    return api.get<DoctorReviewsResponse>(DOCTOR_ENDPOINTS.REVIEWS(doctorId), {
+      params: cleanParams,
+      signal,
+    });
+  },
+
+  async getRelatedDoctors(
+    doctorId: string,
+    limit = 4,
+    signal?: AbortSignal
+  ): Promise<PublicDoctor[]> {
+    const response = await api.get<RelatedDoctorsResponse>(
+      DOCTOR_ENDPOINTS.RELATED(doctorId),
+      {
+        params: { limit },
+        signal,
+      }
+    );
+
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   async getSuggestions(

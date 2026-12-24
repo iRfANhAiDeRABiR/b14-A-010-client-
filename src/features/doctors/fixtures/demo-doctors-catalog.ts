@@ -116,13 +116,22 @@ function compareDoctors(
 }
 
 export function queryDemoDoctorsCatalog(
-  rawFilters: DoctorFilters,
+  rawFilters: DoctorFilters & { excludeId?: string },
   dataset: readonly PublicDoctor[] = DEMO_CATALOG_DOCTORS
 ): DoctorSearchResponse {
   const filters = normalizeDoctorFilters(rawFilters);
+  const excludeId = rawFilters.excludeId?.trim();
 
   // 1. Apply compound filter criteria before counting and pagination
   const filtered = dataset.filter((doctor) => {
+    if (excludeId && doctor.id === excludeId) {
+      return false;
+    }
+
+    if (filters.clinicId && doctor.clinic.id !== filters.clinicId) {
+      return false;
+    }
+
     if (filters.search && !matchesKeyword(doctor, filters.search)) {
       return false;
     }

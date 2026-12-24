@@ -6,6 +6,7 @@ import { DEMO_FEATURED_DOCTORS } from "@/features/doctors/fixtures/demo-doctors"
 import { doctorService } from "@/features/doctors/services/doctor.service";
 import type {
   DoctorFilters,
+  DoctorReviewSortOption,
   PublicDoctor,
 } from "@/features/doctors/types/doctor.types";
 import { isDevelopmentDemoModeEnabled } from "@/lib/env";
@@ -14,6 +15,15 @@ export const DOCTOR_QUERY_KEYS = {
   all: ["doctors"] as const,
   featured: (limit: number) => ["doctors", "featured", limit] as const,
   list: (filters: DoctorFilters) => ["doctors", "list", filters] as const,
+  detail: (doctorId: string) => ["doctors", "detail", doctorId] as const,
+  reviews: (
+    doctorId: string,
+    page: number,
+    limit: number,
+    sort: DoctorReviewSortOption
+  ) => ["doctors", "reviews", doctorId, { page, limit, sort }] as const,
+  related: (doctorId: string, limit: number) =>
+    ["doctors", "related", doctorId, limit] as const,
   suggestions: (query: string) => ["doctors", "suggestions", query] as const,
   locations: () => ["doctors", "locations"] as const,
 };

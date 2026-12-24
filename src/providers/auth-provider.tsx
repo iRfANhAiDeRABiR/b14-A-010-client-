@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { AuthContext } from "@/features/auth/hooks/use-auth";
@@ -32,8 +32,10 @@ interface AuthProviderProps {
 }
 
 function AuthStateProvider({ children }: AuthProviderProps) {
+  const queryClient = useQueryClient();
   const wasAuthenticatedRef = React.useRef(false);
   const manualLogoutInProgressRef = React.useRef(false);
+  const previousUserIdRef = React.useRef<string | null>(null);
 
   const authQuery = useQuery<AuthUser | null, ApiClientError>({
     queryKey: AUTH_QUERY_KEY,
@@ -66,6 +68,16 @@ function AuthStateProvider({ children }: AuthProviderProps) {
   });
 
   const user = authQuery.data ?? null;
+  const currentUserId = user?.id ?? null;
+
+  React.useEffect(() => {
+    const prevId = previousUserIdRef.current;
+    if (prevId && prevId !== currentUserId) {
+      // Prevent any cached private wishlist records from leaking across accounts or expired sessions
+      queryClient.removeQueries({ queryKey: ["saved-specialists"] });
+    }
+    previousUserIdRef.current = currentUserId;
+  }, [currentUserId, queryClient]);
 
   React.useEffect(() => {
     if (user) {
@@ -81,9 +93,10 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       !manualLogoutInProgressRef.current
     ) {
       wasAuthenticatedRef.current = false;
+      queryClient.removeQueries({ queryKey: ["saved-specialists"] });
       toast.info("Your session has expired. Please sign in again.");
     }
-  }, [user, authQuery.isPending, authQuery.isError]);
+  }, [user, authQuery.isPending, authQuery.isError, queryClient]);
 
   const login = React.useCallback(
     async (payload: LoginPayload): Promise<AuthUser> => {

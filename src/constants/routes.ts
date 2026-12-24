@@ -57,17 +57,27 @@ export const ROUTE_HELPERS = {
   doctorDetails: (id: string) =>
     `${PUBLIC_ROUTES.DOCTORS}/${encodeURIComponent(id)}`,
   bookDoctor: (id: string) => `/book/${encodeURIComponent(id)}`,
+  bookDoctorSlot: (doctorId: string, slotId: string) =>
+    `/book/${encodeURIComponent(doctorId)}?slotId=${encodeURIComponent(slotId)}`,
+  clinicDetails: (id: string) =>
+    `${PUBLIC_ROUTES.CLINICS}/${encodeURIComponent(id)}`,
   doctorsByDepartment: (department: string) =>
     `${PUBLIC_ROUTES.DOCTORS}?department=${encodeURIComponent(department)}`,
+  doctorsByClinic: (clinicId: string) =>
+    `${PUBLIC_ROUTES.DOCTORS}?clinicId=${encodeURIComponent(clinicId)}`,
+  doctorsByCondition: (condition: string) =>
+    `${PUBLIC_ROUTES.DOCTORS}?condition=${encodeURIComponent(condition)}`,
   doctorsSearch: (params: {
     search?: string;
     location?: string;
     department?: string;
+    clinicId?: string;
   }) => {
     const query = new URLSearchParams();
     const search = params.search?.trim();
     const location = params.location?.trim();
     const department = params.department?.trim();
+    const clinicId = params.clinicId?.trim();
 
     if (search) {
       query.set("search", search);
@@ -77,6 +87,9 @@ export const ROUTE_HELPERS = {
     }
     if (location) {
       query.set("location", location);
+    }
+    if (clinicId) {
+      query.set("clinicId", clinicId);
     }
 
     const qs = query.toString();

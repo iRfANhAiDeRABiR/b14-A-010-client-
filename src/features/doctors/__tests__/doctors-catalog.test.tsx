@@ -588,12 +588,19 @@ describe("DoctorsCatalog integration (API-driven compound query & UI)", () => {
   it("enforces role-aware booking navigation, unavailable fee fallback, and no-slot schedule CTA in DoctorListCard", async () => {
     const user = userEvent.setup();
     const sampleDoctor = DEMO_CATALOG_DOCTORS[0];
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const wrapListCard = (ui: React.ReactNode) => (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>{ui}</TooltipProvider>
+      </QueryClientProvider>
+    );
 
     // 1. Guest visitor -> redirected to login with returnTo
     const { rerender } = render(
-      <TooltipProvider>
-        <DoctorListCard doctor={sampleDoctor} />
-      </TooltipProvider>
+      wrapListCard(<DoctorListCard doctor={sampleDoctor} />)
     );
 
     expect(screen.getByRole("link", { name: /book now/i })).toHaveAttribute(
@@ -615,11 +622,7 @@ describe("DoctorsCatalog integration (API-driven compound query & UI)", () => {
       role: "patient",
     };
 
-    rerender(
-      <TooltipProvider>
-        <DoctorListCard doctor={sampleDoctor} />
-      </TooltipProvider>
-    );
+    rerender(wrapListCard(<DoctorListCard doctor={sampleDoctor} />));
 
     expect(screen.getByRole("link", { name: /book now/i })).toHaveAttribute(
       "href",
@@ -640,11 +643,7 @@ describe("DoctorsCatalog integration (API-driven compound query & UI)", () => {
       role: "admin",
     };
 
-    rerender(
-      <TooltipProvider>
-        <DoctorListCard doctor={sampleDoctor} />
-      </TooltipProvider>
-    );
+    rerender(wrapListCard(<DoctorListCard doctor={sampleDoctor} />));
 
     await user.click(screen.getByRole("button", { name: /book now/i }));
     expect(toast.info).toHaveBeenCalledWith(
@@ -653,7 +652,7 @@ describe("DoctorsCatalog integration (API-driven compound query & UI)", () => {
 
     // 4. Missing fee + no open slots -> honest fallback text and Check Schedule profile CTA
     rerender(
-      <TooltipProvider>
+      wrapListCard(
         <DoctorListCard
           doctor={{
             ...sampleDoctor,
@@ -662,7 +661,7 @@ describe("DoctorsCatalog integration (API-driven compound query & UI)", () => {
             availableSlotCount: 0,
           }}
         />
-      </TooltipProvider>
+      )
     );
 
     expect(screen.getByText("Fee unavailable")).toBeInTheDocument();

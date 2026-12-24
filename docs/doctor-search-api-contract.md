@@ -23,6 +23,8 @@ Returns a filtered, stably sorted, and server-side paginated list of eligible pu
 | `condition` | `string` | Optional | `undefined` | Trimmed, max 100 chars | `Migraine` | Filters specialists whose supported `conditions` or specialty keywords match the condition term. |
 | `department` | `string` | Optional | `undefined` | Trimmed, max 80 chars | `Cardiology` or `cardiology` | Case-insensitive exact match against `department.name`, `department.slug`, or `department.id`. Single-selection by default. |
 | `location` | `string` | Optional | `undefined` | Trimmed, max 80 chars | `Dhaka` | Case-insensitive match against `clinic.city`, `clinic.address`, or clinic area. |
+| `clinicId` | `string` | Optional | `undefined` | Trimmed, max 80 chars | `67a1b2c3d4e5f67890123101` | Exact match against the doctor's affiliated `clinic.id` (or `additionalClinics[].id`). Never fall back to city-matching. |
+| `excludeId` | `string` | Optional | `undefined` | Trimmed, max 80 chars | `67a1b2c3d4e5f67890123456` | Excludes a specific doctor ID (useful for related specialist fallback queries). |
 | `minFee` | `number` | Optional | `undefined` | Finite number, `>= 0`, `<= 1000000`, `minFee <= maxFee` | `500` | Matches doctors with `consultationFee >= minFee`. Excludes doctors whose fee is null/unavailable. |
 | `maxFee` | `number` | Optional | `undefined` | Finite number, `>= 0`, `<= 1000000`, `maxFee >= minFee` | `2000` | Matches doctors with `consultationFee <= maxFee`. Excludes doctors whose fee is null/unavailable. |
 | `mode` | `"Online" \| "In-Person"` | Optional | `undefined` | Enum (`Online`, `In-Person`) | `Online` | Matches doctors whose `consultationModes` array contains the requested mode. Doctors supporting both modes appear in both queries. |

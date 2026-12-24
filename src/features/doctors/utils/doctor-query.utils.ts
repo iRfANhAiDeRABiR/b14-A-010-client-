@@ -20,6 +20,7 @@ export const MANAGED_DOCTOR_QUERY_KEYS = [
   "condition",
   "department",
   "location",
+  "clinicId",
   "minFee",
   "maxFee",
   "mode",
@@ -34,6 +35,7 @@ export type ActiveFilterChipKey =
   | "condition"
   | "department"
   | "location"
+  | "clinicId"
   | "fee"
   | "mode"
   | "minRating";
@@ -63,6 +65,7 @@ export function parseDoctorFiltersFromSearchParams(
   const condition = normalizeCleanText(searchParams.get("condition"), 100);
   const department = normalizeCleanText(searchParams.get("department"), 80);
   const location = normalizeCleanText(searchParams.get("location"), 80);
+  const clinicId = normalizeCleanText(searchParams.get("clinicId"), 80);
   const mode = normalizeConsultationMode(searchParams.get("mode"));
   const minRating = normalizeMinRating(searchParams.get("minRating"));
   const sort = normalizeDoctorSort(searchParams.get("sort"));
@@ -92,6 +95,7 @@ export function parseDoctorFiltersFromSearchParams(
       ...(condition ? { condition } : {}),
       ...(department ? { department } : {}),
       ...(location ? { location } : {}),
+      ...(clinicId ? { clinicId } : {}),
       ...(minFee !== undefined ? { minFee } : {}),
       ...(maxFee !== undefined ? { maxFee } : {}),
       ...(mode ? { mode } : {}),
@@ -113,6 +117,7 @@ export function normalizeDoctorFilters(filters: DoctorFilters): DoctorFilters {
   const condition = normalizeCleanText(filters.condition, 100);
   const department = normalizeCleanText(filters.department, 80);
   const location = normalizeCleanText(filters.location, 80);
+  const clinicId = normalizeCleanText(filters.clinicId, 80);
   const mode = filters.mode ? normalizeConsultationMode(filters.mode) : undefined;
   const minRating =
     typeof filters.minRating === "number" &&
@@ -153,6 +158,7 @@ export function normalizeDoctorFilters(filters: DoctorFilters): DoctorFilters {
     ...(condition ? { condition } : {}),
     ...(department ? { department } : {}),
     ...(location ? { location } : {}),
+    ...(clinicId ? { clinicId } : {}),
     ...(minFee !== undefined ? { minFee } : {}),
     ...(maxFee !== undefined ? { maxFee } : {}),
     ...(mode ? { mode } : {}),
@@ -192,6 +198,9 @@ export function serializeDoctorFiltersToQueryString(
   if (normalized.location) {
     nextParams.set("location", normalized.location);
   }
+  if (normalized.clinicId) {
+    nextParams.set("clinicId", normalized.clinicId);
+  }
   if (normalized.minFee !== undefined) {
     nextParams.set("minFee", String(normalized.minFee));
   }
@@ -228,6 +237,7 @@ export function getDoctorFilterFingerprint(filters: DoctorFilters): string {
     condition: normalized.condition ?? null,
     department: normalized.department ?? null,
     location: normalized.location ?? null,
+    clinicId: normalized.clinicId ?? null,
     minFee: normalized.minFee ?? null,
     maxFee: normalized.maxFee ?? null,
     mode: normalized.mode ?? null,
@@ -246,6 +256,7 @@ export function countActiveDoctorFilters(filters: DoctorFilters): number {
   if (filters.condition) count += 1;
   if (filters.department) count += 1;
   if (filters.location) count += 1;
+  if (filters.clinicId) count += 1;
   if (filters.minFee !== undefined || filters.maxFee !== undefined) count += 1;
   if (filters.mode) count += 1;
   if (filters.minRating !== undefined) count += 1;
@@ -261,6 +272,7 @@ export function countSidebarDoctorFilters(filters: DoctorFilters): number {
 
   if (filters.department) count += 1;
   if (filters.location) count += 1;
+  if (filters.clinicId) count += 1;
   if (filters.minFee !== undefined || filters.maxFee !== undefined) count += 1;
   if (filters.mode) count += 1;
   if (filters.minRating !== undefined) count += 1;
@@ -321,6 +333,14 @@ export function buildActiveFilterChips(
       key: "location",
       label: filters.location,
       removeLabel: `Remove location filter ${filters.location}`,
+    });
+  }
+
+  if (filters.clinicId) {
+    chips.push({
+      key: "clinicId",
+      label: "Selected Clinic",
+      removeLabel: "Remove clinic filter",
     });
   }
 

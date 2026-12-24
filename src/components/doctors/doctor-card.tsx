@@ -24,11 +24,13 @@ import { ROUTE_HELPERS } from "@/constants/routes";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { buildLoginRedirectUrl } from "@/features/auth/utils/auth.utils";
 import type { PublicDoctor } from "@/features/doctors/types/doctor.types";
+import { SaveDoctorButton } from "@/features/saved-specialists/components/save-doctor-button";
 import { cn } from "@/lib/utils";
 
 export interface DoctorCardProps {
   doctor: PublicDoctor;
   priorityImage?: boolean;
+  hideSaveButton?: boolean;
   isSaved?: boolean;
   onToggleSave?: (doctorId: string) => void;
   className?: string;
@@ -37,6 +39,7 @@ export interface DoctorCardProps {
 export function DoctorCard({
   doctor,
   priorityImage = false,
+  hideSaveButton = false,
   isSaved = false,
   onToggleSave,
   className,
@@ -103,28 +106,32 @@ export function DoctorCard({
               </span>
             ) : null}
 
-            {onToggleSave ? (
-              <button
-                type="button"
-                onClick={() => onToggleSave(doctor.id)}
-                aria-label={
-                  isSaved
-                    ? `Remove ${doctor.fullName} from saved specialists`
-                    : `Save ${doctor.fullName} to specialists`
-                }
-                aria-pressed={isSaved}
-                className={cn(
-                  "inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/95 shadow-2xs backdrop-blur-xs transition-colors outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring",
-                  isSaved
-                    ? "text-destructive"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Heart
-                  className={cn("size-4", isSaved && "fill-current")}
-                  aria-hidden="true"
-                />
-              </button>
+            {!hideSaveButton ? (
+              onToggleSave ? (
+                <button
+                  type="button"
+                  onClick={() => onToggleSave(doctor.id)}
+                  aria-label={
+                    isSaved
+                      ? `Remove ${doctor.fullName} from saved specialists`
+                      : `Save ${doctor.fullName} to specialists`
+                  }
+                  aria-pressed={isSaved}
+                  className={cn(
+                    "inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/95 shadow-2xs backdrop-blur-xs transition-colors outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring",
+                    isSaved
+                      ? "text-destructive"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Heart
+                    className={cn("size-4", isSaved && "fill-current")}
+                    aria-hidden="true"
+                  />
+                </button>
+              ) : (
+                <SaveDoctorButton doctor={doctor} variant="icon" />
+              )
             ) : null}
           </div>
         </div>

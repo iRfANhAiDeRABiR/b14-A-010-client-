@@ -132,6 +132,9 @@ export function useDoctorFilters() {
         case "location":
           updateFilters({ location: undefined }, { resetPage: true, history: "push" });
           break;
+        case "clinicId":
+          updateFilters({ clinicId: undefined }, { resetPage: true, history: "push" });
+          break;
         case "fee":
           updateFilters(
             { minFee: undefined, maxFee: undefined },

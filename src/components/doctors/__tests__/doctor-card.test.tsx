@@ -1,4 +1,5 @@
 import * as React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
@@ -71,10 +72,18 @@ const SAMPLE_DOCTOR: PublicDoctor = {
 };
 
 function renderDoctorCard(props: React.ComponentProps<typeof DoctorCard>) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  });
+
   return render(
-    <TooltipProvider>
-      <DoctorCard {...props} />
-    </TooltipProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <DoctorCard {...props} />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -106,10 +115,10 @@ describe("DoctorCard (isolated test fixtures)", () => {
     expect(
       screen.getByRole("link", { name: /^view profile$/i })
     ).toHaveAttribute("href", "/doctors/doc_123");
-    // Save heart button must NOT render unless onToggleSave is provided
+    // Integrated SaveDoctorButton renders for guests pointing to safe login returnTo
     expect(
-      screen.queryByRole("button", { name: /save/i })
-    ).not.toBeInTheDocument();
+      screen.getByRole("link", { name: /save dr\. farhana rahman chowdhury/i })
+    ).toHaveAttribute("href", "/login?returnTo=%2Fdoctors%2Fdoc_123");
   });
 
   it("omits verification badge when unverified, handles 0 reviews, singular experience, From fee, and missing image fallback", () => {
