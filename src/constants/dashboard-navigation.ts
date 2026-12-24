@@ -230,7 +230,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: Users,
             match: "prefix",
             group: "Management",
-            available: false,
+            available: true,
           },
           {
             label: "Doctor Verification",
@@ -238,7 +238,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: BadgeCheck,
             match: "prefix",
             group: "Management",
-            available: false,
+            available: true,
           },
           {
             label: "Departments",
@@ -246,7 +246,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: Layers,
             match: "prefix",
             group: "Management",
-            available: false,
+            available: true,
           },
         ],
       },

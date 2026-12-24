@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sheet";
 import { getDashboardWorkspace } from "@/constants/dashboard-navigation";
 import { PUBLIC_ROUTES } from "@/constants/routes";
+import { useAdminNavGroups } from "@/features/admin/hooks/use-admin-nav-groups";
 import type { AuthUser } from "@/features/auth/types/auth.types";
 
 export interface DashboardMobileNavProps {
@@ -62,6 +63,7 @@ export function DashboardMobileNav({
   }, [open]);
 
   const workspace = getDashboardWorkspace(user.role);
+  const navGroups = useAdminNavGroups(user.role, workspace.groups);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -99,7 +101,7 @@ export function DashboardMobileNav({
           </div>
 
           <SidebarNavigation
-            groups={workspace.groups}
+            groups={navGroups}
             onNavigate={() => setOpen(false)}
           />
         </div>

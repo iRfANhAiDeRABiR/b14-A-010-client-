@@ -76,6 +76,8 @@ export const ROUTE_HELPERS = {
     `${OPERATOR_ROUTES.QUEUE}/${encodeURIComponent(appointmentId)}`,
   operatorPrescription: (appointmentId: string) =>
     `${OPERATOR_ROUTES.QUEUE}/${encodeURIComponent(appointmentId)}/prescription`,
+  adminDoctorDetails: (doctorId: string) =>
+    `${ADMIN_ROUTES.DOCTORS}/${encodeURIComponent(doctorId)}`,
   checkoutAppointment: (appointmentId: string) =>
     `/checkout/${encodeURIComponent(appointmentId)}`,
   paymentResult: (

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/tooltip";
 import { getDashboardWorkspace } from "@/constants/dashboard-navigation";
 import { PUBLIC_ROUTES } from "@/constants/routes";
+import { useAdminNavGroups } from "@/features/admin/hooks/use-admin-nav-groups";
 import type { AuthUser } from "@/features/auth/types/auth.types";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ export function DashboardSidebar({
   isLoggingOut,
 }: DashboardSidebarProps) {
   const workspace = getDashboardWorkspace(user.role);
+  const navGroups = useAdminNavGroups(user.role, workspace.groups);
 
   return (
     <aside
@@ -80,7 +82,7 @@ export function DashboardSidebar({
 
       {/* Middle Scrollable Navigation */}
       <div className="flex-1 overflow-y-auto px-3 py-3">
-        <SidebarNavigation groups={workspace.groups} collapsed={collapsed} />
+        <SidebarNavigation groups={navGroups} collapsed={collapsed} />
       </div>
 
       {/* Bottom Pinned Actions */}

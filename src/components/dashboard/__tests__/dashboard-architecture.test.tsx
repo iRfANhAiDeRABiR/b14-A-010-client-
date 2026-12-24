@@ -9,6 +9,9 @@ import { AdminOverview } from "@/components/dashboard/overview/admin-overview";
 import { OperatorOverview } from "@/components/dashboard/overview/operator-overview";
 import { PatientOverview } from "@/components/dashboard/overview/patient-overview";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { adminDepartmentsService } from "@/features/admin/services/adminDepartments.service";
+import { adminDoctorsService } from "@/features/admin/services/adminDoctors.service";
+import { adminUsersService } from "@/features/admin/services/adminUsers.service";
 import {
   DASHBOARD_SIDEBAR_STORAGE_KEY,
   getDashboardWorkspace,
@@ -147,6 +150,35 @@ vi.mock("@/features/consultations/services/consultation.service", () => ({
   },
 }));
 
+vi.mock("@/features/admin/services/adminUsers.service", () => ({
+  adminUsersService: {
+    getUsers: vi.fn(),
+    getUserDetails: vi.fn(),
+    changeUserRole: vi.fn(),
+    updateAccountStatus: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/admin/services/adminDoctors.service", () => ({
+  adminDoctorsService: {
+    getDoctors: vi.fn(),
+    getDoctorDetails: vi.fn(),
+    approveDoctor: vi.fn(),
+    rejectDoctor: vi.fn(),
+    verifyDoctor: vi.fn(),
+    fetchCredentialDocument: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/admin/services/adminDepartments.service", () => ({
+  adminDepartmentsService: {
+    getDepartments: vi.fn(),
+    createDepartment: vi.fn(),
+    updateDepartment: vi.fn(),
+    deleteDepartment: vi.fn(),
+  },
+}));
+
 function makeUser(
   role: AuthUser["role"],
   overrides?: Partial<AuthUser>
@@ -276,7 +308,10 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/queue" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/analytics" && i.available)).toBe(true);
-    expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/users" && i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/departments" && i.available)).toBe(true);
+    expect(adminItems.some((i) => i.href === "/dashboard/admin/bookings" && !i.available)).toBe(true);
   });
 });
 
@@ -592,7 +627,7 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
     ).toHaveAttribute("href", "/dashboard/operator/analytics");
   });
 
-  it("renders AdminOverview with honest structural stat cards and zero fake revenue numbers", () => {
+  it("renders AdminOverview with live summary metrics, active controls and scheduled Step 18 cards", async () => {
     mockAuthState.current = {
       user: makeUser("admin"),
       isAuthenticated: true,
@@ -601,12 +636,102 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       logout: mockLogout,
     };
 
+    vi.mocked(adminUsersService.getUsers).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [
+        {
+          id: "u-1",
+          name: "Ayesha Patient",
+          email: "ayesha@caresync.test",
+          role: "patient",
+          accountStatus: "active",
+          createdAt: "2026-03-10T09:00:00.000Z",
+        },
+      ],
+      meta: {
+        page: 1,
+        limit: 5,
+        total: 18,
+        totalPages: 4,
+      },
+      summary: {
+        totalUsers: 18,
+        patientCount: 12,
+        operatorCount: 5,
+        adminCount: 1,
+        suspendedCount: 0,
+      },
+    });
+
+    vi.mocked(adminDoctorsService.getDoctors).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [
+        {
+          id: "doc-app-1",
+          userId: "u-doc-1",
+          name: "Dr. Nusrat Jahan",
+          email: "nusrat@caresync.test",
+          professionalTitle: "Specialist Pediatrician",
+          departmentId: "dept-pediatrics",
+          departmentName: "Pediatrics",
+          registrationNumber: "BMDC-A-64920",
+          experience: 8,
+          applicationStatus: "pending",
+          isVerified: false,
+          accountStatus: "active",
+          submittedAt: "2026-03-18T12:30:00.000Z",
+        },
+      ],
+      meta: {
+        page: 1,
+        limit: 5,
+        total: 2,
+        totalPages: 1,
+      },
+      summary: {
+        totalDoctors: 5,
+        pendingApplications: 2,
+        approvedDoctors: 3,
+        rejectedApplications: 0,
+        verifiedDoctors: 2,
+        suspendedDoctors: 0,
+      },
+    });
+
+    vi.mocked(adminDepartmentsService.getDepartments).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [
+        {
+          id: "dept-1",
+          name: "Cardiology",
+          slug: "cardiology",
+          description: "Heart care",
+          icon: "heart-pulse",
+          doctorCount: 3,
+          isActive: true,
+        },
+      ],
+      summary: {
+        totalDepartments: 6,
+        activeDepartments: 6,
+        inactiveDepartments: 0,
+        assignedDoctorsCount: 12,
+      },
+    });
+
     renderWithProviders(<AdminOverview />);
 
     expect(
       screen.getByRole("heading", { name: /platform overview/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/doctor verification queue/i)).toBeInTheDocument();
-    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(4);
+    expect(await screen.findByText("Dr. Nusrat Jahan")).toBeInTheDocument();
+    expect(screen.getByText("Ayesha Patient")).toBeInTheDocument();
+    expect(screen.getByText("18")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Appointment Monitoring" })
+    ).toBeInTheDocument();
   });
 });

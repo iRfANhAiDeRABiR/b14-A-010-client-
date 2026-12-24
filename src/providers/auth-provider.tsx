@@ -99,6 +99,7 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       queryClient.removeQueries({ queryKey: ["payment-summary"] });
       queryClient.removeQueries({ queryKey: ["invoice-details"] });
       queryClient.removeQueries({ queryKey: ["payments"] });
+      queryClient.removeQueries({ queryKey: ["admin"] });
     }
     previousUserIdRef.current = currentUserId;
   }, [currentUserId, queryClient]);
@@ -142,6 +143,7 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       queryClient.removeQueries({ queryKey: ["payment-summary"] });
       queryClient.removeQueries({ queryKey: ["invoice-details"] });
       queryClient.removeQueries({ queryKey: ["payments"] });
+      queryClient.removeQueries({ queryKey: ["admin"] });
       toast.info("Your session has expired. Please sign in again.");
     }
   }, [user, authQuery.isPending, authQuery.isError, queryClient]);
