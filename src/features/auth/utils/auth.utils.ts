@@ -40,7 +40,12 @@ export function canRoleAccessPath(role: UserRole, pathname: string): boolean {
     normalized === "/book" ||
     normalized.startsWith("/book/") ||
     normalized === "/booking" ||
-    normalized.startsWith("/booking/")
+    normalized.startsWith("/booking/") ||
+    normalized === "/checkout" ||
+    normalized.startsWith("/checkout/") ||
+    normalized === "/success" ||
+    normalized === "/fail" ||
+    normalized === "/cancel"
   ) {
     return role === "patient";
   }

@@ -62,6 +62,20 @@ export const ROUTE_HELPERS = {
     `/book/${encodeURIComponent(doctorId)}?slotId=${encodeURIComponent(slotId)}`,
   bookingConfirmation: (appointmentId: string) =>
     `/booking/${encodeURIComponent(appointmentId)}`,
+  checkoutAppointment: (appointmentId: string) =>
+    `/checkout/${encodeURIComponent(appointmentId)}`,
+  paymentResult: (
+    kind: "success" | "fail" | "cancel",
+    ref?: string | null
+  ) => {
+    const base =
+      kind === "success"
+        ? PAYMENT_ROUTES.SUCCESS
+        : kind === "fail"
+          ? PAYMENT_ROUTES.FAIL
+          : PAYMENT_ROUTES.CANCEL;
+    return ref?.trim() ? `${base}?ref=${encodeURIComponent(ref.trim())}` : base;
+  },
   clinicDetails: (id: string) =>
     `${PUBLIC_ROUTES.CLINICS}/${encodeURIComponent(id)}`,
   contactWithSubject: (subject: string) =>

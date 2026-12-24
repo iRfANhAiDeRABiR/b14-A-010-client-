@@ -7,6 +7,11 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_APP_URL: optionalUrlSchema,
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().optional().default(""),
   NEXT_PUBLIC_ENABLE_DEMO_DATA: z.string().optional().default("false"),
+  NEXT_PUBLIC_PAYMENT_PROVIDER: z.string().optional().default("sslcommerz"),
+  NEXT_PUBLIC_PAYMENT_ENVIRONMENT: z
+    .enum(["sandbox", "live"])
+    .optional()
+    .default("sandbox"),
   NEXT_PUBLIC_SOCIAL_X_URL: optionalUrlSchema,
   NEXT_PUBLIC_SOCIAL_FACEBOOK_URL: optionalUrlSchema,
   NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL: optionalUrlSchema,
@@ -25,6 +30,8 @@ const parsedPublicEnv = publicEnvSchema.safeParse({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
   NEXT_PUBLIC_ENABLE_DEMO_DATA: process.env.NEXT_PUBLIC_ENABLE_DEMO_DATA,
+  NEXT_PUBLIC_PAYMENT_PROVIDER: process.env.NEXT_PUBLIC_PAYMENT_PROVIDER,
+  NEXT_PUBLIC_PAYMENT_ENVIRONMENT: process.env.NEXT_PUBLIC_PAYMENT_ENVIRONMENT,
   NEXT_PUBLIC_SOCIAL_X_URL: process.env.NEXT_PUBLIC_SOCIAL_X_URL,
   NEXT_PUBLIC_SOCIAL_FACEBOOK_URL: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL,
   NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL:
@@ -69,6 +76,12 @@ export const publicEnv = {
   appUrl: data?.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   googleClientId: data?.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
   enableDemoData: isDevelopmentDemoModeEnabled(),
+  payment: {
+    provider: data?.NEXT_PUBLIC_PAYMENT_PROVIDER || "sslcommerz",
+    environment: (data?.NEXT_PUBLIC_PAYMENT_ENVIRONMENT || "sandbox") as
+      | "sandbox"
+      | "live",
+  },
   socialUrls: {
     x: data?.NEXT_PUBLIC_SOCIAL_X_URL || null,
     facebook: data?.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL || null,

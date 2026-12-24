@@ -126,10 +126,10 @@ describe("Reservation Recovery, Countdown Expiry, Cancellation & Delayed Payment
     expect(screen.getByText("Unpaid")).toBeInTheDocument();
     expect(appointmentService.createAppointment).not.toHaveBeenCalled();
 
-    // Honest Step 11 payment preparation state is present & disabled
+    // Connected Step 11 checkout action points directly to /checkout/[appointmentId]
     expect(
-      screen.getByRole("button", { name: /proceed to payment/i })
-    ).toBeDisabled();
+      screen.getByRole("link", { name: /proceed to payment/i })
+    ).toHaveAttribute("href", `/checkout/${pending.id}`);
 
     // Scenario 04: Cancel pending reservation via ConfirmDialog
     await user.click(
@@ -150,12 +150,12 @@ describe("Reservation Recovery, Countdown Expiry, Cancellation & Delayed Payment
       );
     });
 
-    // Transitions cleanly to Cancelled, stops countdown, hides payment preparation
+    // Transitions cleanly to Cancelled, stops countdown, hides payment action
     expect(
       await screen.findByRole("heading", { name: /reservation cancelled/i })
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /proceed to payment/i })
+      screen.queryByRole("link", { name: /proceed to payment/i })
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /book another time/i })
