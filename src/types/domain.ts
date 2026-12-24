@@ -12,6 +12,8 @@ export type ConsultationMode = "In-Person" | "Online";
 
 export type ConsultationProgress = "Pending" | "In-Progress" | "Completed";
 
+export type AttendanceStatus = "Not Marked" | "Present" | "Absent";
+
 export type VerificationStatus =
   | "Pending"
   | "Approved"

@@ -17,6 +17,7 @@ import {
 } from "@/constants/dashboard-navigation";
 import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.types";
 import { DEMO_CATALOG_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
+import { consultationService } from "@/features/consultations/services/consultation.service";
 import { operatorService } from "@/features/operator/services/operator.service";
 import { patientService } from "@/features/patient/services/patient.service";
 import { paymentService } from "@/features/payments/services/payment.service";
@@ -111,6 +112,17 @@ vi.mock("@/features/schedule/services/slot.service", () => ({
     createSlot: vi.fn(),
     updateSlot: vi.fn(),
     deleteSlot: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/consultations/services/consultation.service", () => ({
+  consultationService: {
+    getQueueAppointments: vi.fn(),
+    getQueueSummary: vi.fn(),
+    getConsultationDetails: vi.fn(),
+    updateAttendance: vi.fn(),
+    updateProgress: vi.fn(),
+    getConsultationMeeting: vi.fn(),
   },
 }));
 
@@ -241,6 +253,7 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     expect(patientItems.some((i) => i.href === "/dashboard/patient/payments" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && i.available)).toBe(true);
+    expect(operatorItems.some((i) => i.href === "/dashboard/operator/queue" && i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
   });
 });
@@ -428,6 +441,96 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
         screen.getByText(/application under administrator review/i)
       ).toBeInTheDocument();
     });
+  });
+
+  it("renders approved OperatorOverview with live Patient Queue metrics and Next Consultation", async () => {
+    mockAuthState.current = {
+      user: makeUser("operator", { name: "Dr. Ayesha Rahman" }),
+      isAuthenticated: true,
+      isLoading: false,
+      role: "operator",
+      logout: mockLogout,
+    };
+    vi.mocked(operatorService.getOperatorProfile).mockResolvedValueOnce({
+      applicationStatus: "approved",
+      isVerified: true,
+      canManageSlots: true,
+      rejectionReason: null,
+      professionalTitle: "Senior Consultant",
+      departmentId: "cardiology",
+      specialization: "Cardiology",
+      experience: 12,
+      registrationNumber: "BMDC-9991",
+      biography: "Senior specialist cardiologist.",
+      medicalConditions: [],
+      qualifications: [],
+      city: "Dhaka",
+      consultationFee: 1500,
+      consultationModes: ["In-Person", "Online"],
+      documents: [],
+    });
+    vi.mocked(slotService.getScheduleSummary).mockResolvedValueOnce({
+      todaySlots: 3,
+      availableSlots: 5,
+      bookedSlots: 2,
+      upcomingConsultations: 2,
+    });
+    vi.mocked(slotService.getSlots).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [],
+      meta: {
+        page: 1,
+        limit: 12,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    });
+    vi.mocked(consultationService.getQueueSummary).mockResolvedValueOnce({
+      date: "2026-12-28",
+      scheduledCount: 4,
+      presentCount: 2,
+      inProgressCount: 0,
+      completedCount: 1,
+    });
+    vi.mocked(consultationService.getQueueAppointments).mockResolvedValueOnce({
+      success: true,
+      message: "OK",
+      data: [
+        {
+          id: "apt-next-1",
+          appointmentReference: "CS-Q-2001",
+          patient: { id: "pat-1", name: "Nusrat Jahan", profileImage: null },
+          consultationMode: "Online",
+          startAt: "2026-12-28T09:00:00+06:00",
+          endAt: "2026-12-28T09:30:00+06:00",
+          appointmentStatus: "Confirmed",
+          paymentStatus: "Paid",
+          consultationProgress: "Pending",
+          attendance: "Present",
+        },
+      ],
+      meta: {
+        page: 1,
+        limit: 5,
+        total: 1,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      },
+    });
+
+    renderWithProviders(<OperatorOverview />);
+
+    expect(
+      await screen.findByText(/next consultation/i)
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Nusrat Jahan").length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByRole("link", { name: /view full queue/i })
+    ).toHaveAttribute("href", "/dashboard/operator/queue");
   });
 
   it("renders AdminOverview with honest structural stat cards and zero fake revenue numbers", () => {

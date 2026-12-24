@@ -1,63 +1,49 @@
 # CareSync Prescriptions & Consultation Notes API Contract
 
-Status: Frontend Integration Contract (Client Step 12)
+Status: Frontend Integration Contract (Updated Client Step 15)
 
-## 1. Digital Prescription Retrieval
+## 1. Digital Prescription Retrieval & Patient Download
 
-`GET /api/appointments/:appointmentId/prescription`
+- `GET /api/appointments/:id/prescription`
+  - Accessible to assigned patient OR assigned verified doctor (`403` / `404` otherwise).
+  - Returns `404 Not Found` if no draft or issued prescription exists yet.
+  - Supports both structured medication fields (`name`, `strength`, `dose`, `frequency`, `duration`, `route`, `instructions`) and summary fields (`clinicalAssessment`, `additionalInstructions`, `followUpDate`, `followUpInstructions`), keeping compatibility with Step 12 `diagnosisSummary`, `dosage`, `clinicalInstructions`, and `followUpGuidance`.
+- `GET /api/appointments/:id/prescription/download`
+  - Streams binary `application/pdf` with `Content-Disposition: attachment; filename="CareSync-Prescription-<REF>.pdf"` over authenticated cookies.
 
-- Verifies authenticated `patient` owns `:appointmentId` (`403` / `404` otherwise).
-- Returns `404 Not Found` if no prescription has been issued yet (handled gracefully in UI without treating missing document as an outage).
+## 2. Operator Prescription Draft & Issuance
 
-### Response Payload
-
-```json
-{
-  "success": true,
-  "message": "Prescription retrieved",
-  "data": {
-    "id": "rx-101",
-    "appointmentId": "apt-101",
-    "appointmentReference": "CS-APT-2026-0101",
-    "issuedAt": "2026-12-20T10:30:00.000Z",
-    "doctor": {
-      "id": "doc-1",
-      "name": "Dr. Ayesha Rahman",
-      "qualifications": ["MBBS", "FCPS"],
-      "registrationNumber": "BMDC-A-41290",
-      "departmentName": "Cardiology",
-      "clinicName": "CareSync Heart Center"
-    },
-    "patient": {
-      "name": "Nusrat Jahan"
-    },
-    "diagnosisSummary": "Mild episodic hypertension — lifestyle & monitoring advised",
-    "medications": [
-      {
-        "name": "Amlodipine",
-        "dosage": "5 mg",
-        "frequency": "Once daily",
-        "duration": "30 days",
-        "instructions": "Take after breakfast"
-      }
-    ],
-    "clinicalInstructions": "Monitor morning blood pressure twice weekly.",
-    "followUpGuidance": "Schedule follow-up review in 4 weeks.",
-    "downloadAvailable": true
-  }
-}
-```
-
-## 2. Authenticated Prescription PDF Download
-
-`GET /api/appointments/:appointmentId/prescription/download`
-
-- Authenticates patient ownership via `HttpOnly` cookie session (`withCredentials: true`).
-- Returns binary stream (`Content-Type: application/pdf`) with sanitized `Content-Disposition: attachment; filename="CareSync-Prescription-<REF>.pdf"`.
-- Must never serve prescriptions over unauthenticated public URLs or predictable direct file paths.
+- `PUT /api/operator/appointments/:id/prescription/draft`
+  - Restricted to assigned verified `operator` on paid, non-cancelled appointments.
+  - Saves draft state (`status: "draft"`) without releasing to patient views (`409` if already `issued`).
+- `POST /api/operator/appointments/:id/prescription`
+  - **Payload (strictly doctor-entered clinical fields):**
+    ```json
+    {
+      "clinicalAssessment": "Mild episodic checkup observation",
+      "medicines": [
+        {
+          "name": "Example Medicine",
+          "strength": "5 mg",
+          "dose": "1 tablet",
+          "frequency": "Once daily",
+          "duration": "14 days",
+          "route": "Oral",
+          "instructions": "After meal"
+        }
+      ],
+      "additionalInstructions": "Maintain hydration.",
+      "followUpDate": "2027-01-15",
+      "followUpInstructions": "Book follow-up in 2 weeks."
+    }
+    ```
+  - **Server Rules:**
+    1. Derives doctor identity, qualifications, BMDC/professional registration number, clinic affiliation, and patient assignment solely from authenticated session & booking records.
+    2. Prevents duplicate issuance (`409` if already issued; corrections require an explicit audited revision workflow).
+    3. Marks `status: "issued"`, `issuedAt`, and authoritative `prescriptionReference` (`downloadAvailable: true`).
 
 ## 3. Consultation Notes List & Secure Attachment Download
 
-- `GET /api/appointments/:id/notes` -> lists `ConsultationNoteDocument[]` (`id`, `appointmentId`, `displayName`, `issuedAt`, `mimeType`, `fileSize`, `doctorName`, `summary`).
-- `GET /api/appointments/:id/notes/:noteId/download` -> verifies ownership of both appointment and note record before streaming authenticated `Blob` download.
-- Sensitive clinical summaries, prescriptions, and files MUST NOT be persisted to `localStorage` or serialized into query URLs.
+- `GET /api/appointments/:id/notes` -> returns authorized `ConsultationNoteDocument[]`.
+- `GET /api/appointments/:id/notes/:noteId/download` -> verifies ownership before streaming binary download (`Blob`).
+- See `docs/consultation-notes-api-contract.md` for operator notes save and private attachment upload rules.

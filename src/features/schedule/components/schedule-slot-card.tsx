@@ -1,16 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import {
   CalendarDays,
   Clock,
   Hospital,
   Pencil,
   Trash2,
+  UsersRound,
   Video,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ROUTE_HELPERS } from "@/constants/routes";
 import { SlotStatusBadge } from "@/features/schedule/components/slot-status-badge";
 import type { ConsultationSlot } from "@/features/schedule/types/slot.types";
 import {
@@ -91,6 +94,23 @@ export function ScheduleSlotCard({
       <Separator />
 
       <div className="flex flex-wrap items-center gap-2">
+        {slot.status === "booked" ? (
+          <Button asChild size="sm" className="h-8 flex-1 gap-1 text-xs">
+            <Link
+              href={
+                slot.appointmentId
+                  ? ROUTE_HELPERS.operatorConsultation(slot.appointmentId)
+                  : ROUTE_HELPERS.operatorQueueDate(dateStr)
+              }
+            >
+              <UsersRound className="size-3.5" aria-hidden="true" />
+              <span>
+                {slot.appointmentId ? "View Consultation" : "Open Patient Queue"}
+              </span>
+            </Link>
+          </Button>
+        ) : null}
+
         <Button
           type="button"
           size="sm"

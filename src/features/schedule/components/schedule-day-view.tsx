@@ -1,8 +1,10 @@
 "use client";
 
-import { CalendarPlus, Clock, Hospital, Pencil, Trash2, Video } from "lucide-react";
+import Link from "next/link";
+import { CalendarPlus, Clock, Hospital, Pencil, Trash2, UsersRound, Video } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ROUTE_HELPERS } from "@/constants/routes";
 import { SlotStatusBadge } from "@/features/schedule/components/slot-status-badge";
 import type { ConsultationSlot } from "@/features/schedule/types/slot.types";
 import {
@@ -63,17 +65,26 @@ export function ScheduleDayView({
           </p>
         </div>
 
-        {canManageSlots && !isPastDay ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => onQuickCreate(selectedDate)}
-            className="gap-1.5"
-          >
-            <CalendarPlus className="size-4" aria-hidden="true" />
-            <span>Add Slot</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <Link href={ROUTE_HELPERS.operatorQueueDate(selectedDate)}>
+              <UsersRound className="size-4" aria-hidden="true" />
+              <span>View Day Queue</span>
+            </Link>
           </Button>
-        ) : null}
+
+          {canManageSlots && !isPastDay ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => onQuickCreate(selectedDate)}
+              className="gap-1.5"
+            >
+              <CalendarPlus className="size-4" aria-hidden="true" />
+              <span>Add Slot</span>
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {sortedSlots.length === 0 ? (
@@ -162,6 +173,28 @@ export function ScheduleDayView({
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  {slot.status === "booked" ? (
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="default"
+                      className="h-8 gap-1 px-2.5 text-xs"
+                    >
+                      <Link
+                        href={
+                          slot.appointmentId
+                            ? ROUTE_HELPERS.operatorConsultation(slot.appointmentId)
+                            : ROUTE_HELPERS.operatorQueueDate(selectedDate)
+                        }
+                      >
+                        <UsersRound className="size-3.5" aria-hidden="true" />
+                        <span>
+                          {slot.appointmentId ? "View Consultation" : "Patient Queue"}
+                        </span>
+                      </Link>
+                    </Button>
+                  ) : null}
+
                   <Button
                     type="button"
                     size="sm"

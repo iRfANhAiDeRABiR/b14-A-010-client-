@@ -7,6 +7,7 @@ export type {
 } from "./api";
 export type {
   AppointmentStatus,
+  AttendanceStatus,
   CareSyncStatus,
   ConsultationMode,
   ConsultationProgress,

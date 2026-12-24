@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Building2,
   CalendarDays,
@@ -21,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { ROUTE_HELPERS } from "@/constants/routes";
 import { SlotStatusBadge } from "@/features/schedule/components/slot-status-badge";
 import type { ConsultationSlot } from "@/features/schedule/types/slot.types";
 import {
@@ -154,8 +156,8 @@ export function SlotDetailsDialog({
           <div className="flex items-start gap-2.5 rounded-xl border border-info-border bg-info-subtle/45 p-3 text-xs leading-relaxed text-foreground">
             <UsersRound className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
             <span>
-              Confirmed patient consultation. Detailed patient intake notes and
-              queue controls open in the Patient Queue (Step 15).
+              Confirmed patient consultation. Open this visit in your Patient Queue
+              to review intake notes, mark attendance, and manage consultation progress.
             </span>
           </div>
         ) : null}
@@ -182,15 +184,23 @@ export function SlotDetailsDialog({
 
           {slot.status === "booked" ? (
             <Button
-              type="button"
+              asChild
               size="sm"
-              variant="outline"
-              disabled
-              title="Patient Queue launches in Step 15"
               className="gap-1.5"
             >
-              <UsersRound className="size-4" aria-hidden="true" />
-              <span>Patient Queue (Step 15)</span>
+              <Link
+                href={
+                  slot.appointmentId
+                    ? ROUTE_HELPERS.operatorConsultation(slot.appointmentId)
+                    : ROUTE_HELPERS.operatorQueueDate(slotDate)
+                }
+                onClick={() => onOpenChange(false)}
+              >
+                <UsersRound className="size-4" aria-hidden="true" />
+                <span>
+                  {slot.appointmentId ? "View Consultation" : "Open Patient Queue"}
+                </span>
+              </Link>
             </Button>
           ) : null}
 

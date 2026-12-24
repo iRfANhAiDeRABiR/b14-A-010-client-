@@ -154,7 +154,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: UsersRound,
             match: "prefix",
             group: "Main",
-            available: false,
+            available: true,
           },
           {
             label: "Analytics & Earnings",
@@ -421,6 +421,23 @@ export function resolveDashboardBreadcrumbs(
       { label: "Dashboard", href: homeHref },
       { label: "Payment History", href: PATIENT_ROUTES.PAYMENTS },
       { label: "Transaction Details" },
+    ];
+  }
+
+  if (cleanPath.startsWith(`${OPERATOR_ROUTES.QUEUE}/`)) {
+    if (cleanPath.endsWith("/prescription")) {
+      const consultationPath = cleanPath.slice(0, -"/prescription".length);
+      return [
+        { label: "Dashboard", href: homeHref },
+        { label: "Patient Queue", href: OPERATOR_ROUTES.QUEUE },
+        { label: "Consultation Details", href: consultationPath },
+        { label: "Digital Prescription" },
+      ];
+    }
+    return [
+      { label: "Dashboard", href: homeHref },
+      { label: "Patient Queue", href: OPERATOR_ROUTES.QUEUE },
+      { label: "Consultation Details" },
     ];
   }
 

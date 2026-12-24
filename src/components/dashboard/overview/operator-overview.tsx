@@ -25,6 +25,7 @@ import {
 } from "@/components/dashboard/shared/dashboard-shared";
 import { DashboardStatCard } from "@/components/dashboard/shared/dashboard-stat-card";
 import { QuickActionCard } from "@/components/dashboard/shared/quick-action-card";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   OPERATOR_ROUTES,
@@ -32,6 +33,11 @@ import {
   ROUTE_HELPERS,
 } from "@/constants/routes";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { AttendanceBadge } from "@/features/consultations/components/attendance-badge";
+import {
+  useOperatorAppointments,
+  useOperatorQueueSummary,
+} from "@/features/consultations/hooks/use-operator-appointments";
 import { ApplicationStatus } from "@/features/operator/components/application-status";
 import { useOperatorProfile } from "@/features/operator/hooks/use-operator-profile";
 import { resolveOperatorDisplayStatus } from "@/features/operator/types/operator.types";
@@ -94,6 +100,36 @@ export function OperatorOverview() {
     enabled: !isPending,
     enablePolling: false,
   });
+
+  const { summary: queueSummary, isPending: isQueueStatsLoading } =
+    useOperatorQueueSummary(todayStr, {
+      enabled: !isPending && eligibility.canManageSlots,
+      enablePolling: false,
+    });
+
+  const { appointments: todayQueueItems } = useOperatorAppointments(
+    {
+      date: todayStr,
+      page: 1,
+      limit: 5,
+    },
+    {
+      enabled: !isPending && eligibility.canManageSlots,
+      enablePolling: false,
+    }
+  );
+
+  const nextQueueConsultation =
+    todayQueueItems.find(
+      (item) => item.consultationProgress === "In-Progress"
+    ) ??
+    todayQueueItems.find(
+      (item) =>
+        item.appointmentStatus === "Confirmed" &&
+        item.consultationProgress === "Pending" &&
+        item.attendance !== "Absent"
+    ) ??
+    null;
 
   const todayPreviewSlots = upcomingSlots.filter(
     (slot) => getSlotDateInDhaka(slot.startAt) === todayStr
@@ -198,8 +234,22 @@ export function OperatorOverview() {
         <DashboardStatCard
           icon={UsersRound}
           label="Today's Patient Queue"
-          value="—"
-          description="Enabled in Step 15 Queue module"
+          value={
+            eligibility.canManageSlots
+              ? isQueueStatsLoading && !queueSummary
+                ? "—"
+                : (queueSummary?.scheduledCount ?? 0)
+              : "—"
+          }
+          description={
+            eligibility.canManageSlots && queueSummary
+              ? `${queueSummary.presentCount} present · ${queueSummary.completedCount} completed`
+              : "Manage consultations & prescriptions"
+          }
+          href={OPERATOR_ROUTES.QUEUE}
+          isLoading={
+            eligibility.canManageSlots && isQueueStatsLoading && !queueSummary
+          }
         />
         <DashboardStatCard
           icon={ChartNoAxesCombined}
@@ -208,6 +258,120 @@ export function OperatorOverview() {
           description="Enabled in Step 16 Analytics module"
         />
       </div>
+
+      {/* Today's Patient Queue Preview */}
+      {eligibility.canManageSlots ? (
+        <DashboardSection
+          title="Today's Patients"
+          description="Track scheduled patients, mark attendance, and open active consultation workspaces."
+          action={
+            <Button asChild size="sm" variant="outline" className="gap-1.5">
+              <Link href={OPERATOR_ROUTES.QUEUE}>
+                <span>View Full Queue</span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          }
+        >
+          {todayQueueItems.length === 0 ? (
+            <DashboardEmptyState
+              icon={UsersRound}
+              title="No patients scheduled today"
+              description="Confirmed patient appointments for today will appear chronologically in your queue."
+              action={
+                <Button asChild size="sm" variant="outline">
+                  <Link href={OPERATOR_ROUTES.QUEUE}>Open Patient Queue</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="space-y-4">
+              {nextQueueConsultation ? (
+                <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-accent/35 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">
+                      {nextQueueConsultation.consultationProgress ===
+                      "In-Progress"
+                        ? "Active Consultation"
+                        : "Next Consultation"}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-heading text-base font-bold text-foreground">
+                        {nextQueueConsultation.patient.name}
+                      </span>
+                      <StatusBadge
+                        status={nextQueueConsultation.consultationProgress}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {formatHHmmRange12h(
+                        extractDhakaHHmm(nextQueueConsultation.startAt),
+                        extractDhakaHHmm(nextQueueConsultation.endAt)
+                      )}{" "}
+                      · {nextQueueConsultation.consultationMode} · Ref{" "}
+                      {nextQueueConsultation.appointmentReference}
+                    </p>
+                  </div>
+
+                  <Button asChild size="sm" className="shrink-0 gap-1.5">
+                    <Link
+                      href={ROUTE_HELPERS.operatorConsultation(
+                        nextQueueConsultation.id
+                      )}
+                    >
+                      <span>Open Consultation</span>
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
+              ) : null}
+
+              <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+                {todayQueueItems.slice(0, 4).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-col gap-2.5 p-4 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-heading text-sm font-semibold text-foreground">
+                          {item.patient.name}
+                        </span>
+                        <AttendanceBadge attendance={item.attendance} />
+                        <StatusBadge status={item.consultationProgress} />
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {formatHHmmRange12h(
+                          extractDhakaHHmm(item.startAt),
+                          extractDhakaHHmm(item.endAt)
+                        )}{" "}
+                        · {item.consultationMode} · Ref{" "}
+                        <span className="font-mono">
+                          {item.appointmentReference}
+                        </span>
+                      </p>
+                    </div>
+
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 gap-1 text-xs"
+                    >
+                      <Link
+                        href={ROUTE_HELPERS.operatorConsultation(item.id)}
+                      >
+                        <span>Open</span>
+                        <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </DashboardSection>
+      ) : null}
 
       {/* Today's & Upcoming Schedule Preview */}
       <DashboardSection
@@ -332,7 +496,13 @@ export function OperatorOverview() {
           ) : null
         }
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <QuickActionCard
+            icon={UsersRound}
+            title="My Patients Queue"
+            description="Review scheduled appointments, mark attendance, manage consultation progress, and issue prescriptions."
+            href={OPERATOR_ROUTES.QUEUE}
+          />
           <QuickActionCard
             icon={CalendarClock}
             title="Manage Schedule"
@@ -360,19 +530,12 @@ export function OperatorOverview() {
         </div>
       </DashboardSection>
 
-      {/* Upcoming Doctor Modules */}
+      {/* Upcoming Clinical Operations */}
       <DashboardSection
-        title="Upcoming Clinical Operations"
-        description="Patient queue management and revenue analytics unlock in the next platform modules."
+        title="Upcoming Analytics Workspace"
+        description="Revenue aggregation charts and practice performance trends launch in Step 16."
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <QuickActionCard
-            icon={UsersRound}
-            title="Patient Queue"
-            description="Review patient bookings, manage attendance, and issue digital prescriptions."
-            disabled
-            disabledBadge="Coming Soon"
-          />
           <QuickActionCard
             icon={ChartNoAxesCombined}
             title="Analytics & Earnings"

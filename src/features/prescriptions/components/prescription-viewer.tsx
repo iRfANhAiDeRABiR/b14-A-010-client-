@@ -21,6 +21,16 @@ export function PrescriptionViewer({ prescription }: PrescriptionViewerProps) {
     ?.filter(Boolean)
     .join(", ");
 
+  const assessmentText =
+    prescription.clinicalAssessment || prescription.diagnosisSummary || null;
+  const instructionsText =
+    prescription.additionalInstructions ||
+    prescription.clinicalInstructions ||
+    null;
+  const followUpText =
+    prescription.followUpInstructions || prescription.followUpGuidance || null;
+  const isDraft = prescription.status === "draft";
+
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xs">
       {/* Document Header */}
@@ -31,6 +41,15 @@ export function PrescriptionViewer({ prescription }: PrescriptionViewerProps) {
               <FileCheck2 className="size-4" aria-hidden="true" />
               <span>Digital Prescription</span>
             </span>
+
+            {isDraft ? (
+              <Badge
+                variant="outline"
+                className="border-warning-border bg-warning-subtle text-[11px] text-warning"
+              >
+                Draft — Not Issued
+              </Badge>
+            ) : null}
 
             {prescription.isDemoPreview ? (
               <Badge
@@ -43,19 +62,27 @@ export function PrescriptionViewer({ prescription }: PrescriptionViewerProps) {
           </div>
 
           <p className="font-mono text-xs text-muted-foreground">
-            Ref: {prescription.appointmentReference} · Issued{" "}
-            {formatDate(prescription.issuedAt)}
+            Ref: {prescription.prescriptionReference || prescription.appointmentReference}{" "}
+            {isDraft
+              ? `· Updated ${formatDate(prescription.updatedAt || prescription.issuedAt)}`
+              : `· Issued ${formatDate(prescription.issuedAt)}`}
           </p>
         </div>
 
         <Button
           type="button"
           size="sm"
-          disabled={isDownloading || prescription.downloadAvailable === false}
+          disabled={
+            isDownloading ||
+            isDraft ||
+            prescription.downloadAvailable === false
+          }
           onClick={() =>
             downloadPdf({
               appointmentId: prescription.appointmentId,
-              appointmentReference: prescription.appointmentReference,
+              appointmentReference:
+                prescription.prescriptionReference ||
+                prescription.appointmentReference,
             })
           }
           className="gap-1.5"
@@ -101,13 +128,13 @@ export function PrescriptionViewer({ prescription }: PrescriptionViewerProps) {
           <p className="text-sm font-semibold text-foreground">
             {prescription.patient.name}
           </p>
-          {prescription.diagnosisSummary ? (
+          {assessmentText ? (
             <div className="pt-1">
               <span className="font-medium text-muted-foreground">
                 Clinical Assessment:{" "}
               </span>
-              <span className="text-foreground">
-                {prescription.diagnosisSummary}
+              <span className="whitespace-pre-wrap text-foreground">
+                {assessmentText}
               </span>
             </div>
           ) : null}
@@ -129,67 +156,85 @@ export function PrescriptionViewer({ prescription }: PrescriptionViewerProps) {
           </p>
         ) : (
           <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-            {prescription.medications.map((med, index) => (
-              <div
-                key={`${med.name}-${index}`}
-                className="grid grid-cols-1 gap-2 bg-card p-3.5 text-sm sm:grid-cols-12 sm:items-start"
-              >
-                <div className="space-y-0.5 sm:col-span-5">
-                  <p className="font-semibold text-foreground">
-                    {index + 1}. {med.name}
-                  </p>
-                  {med.dosage ? (
-                    <p className="text-xs text-muted-foreground">
-                      Strength / Dose: {med.dosage}
-                    </p>
-                  ) : null}
-                </div>
+            {prescription.medications.map((med, index) => {
+              const strengthDose =
+                [med.strength, med.dose].filter(Boolean).join(" · ") ||
+                med.dosage;
 
-                <div className="space-y-0.5 text-xs sm:col-span-4">
-                  {med.frequency ? (
-                    <p className="font-medium text-foreground">
-                      Schedule: {med.frequency}
+              return (
+                <div
+                  key={`${med.name}-${index}`}
+                  className="grid grid-cols-1 gap-2 bg-card p-3.5 text-sm sm:grid-cols-12 sm:items-start"
+                >
+                  <div className="space-y-0.5 sm:col-span-5">
+                    <p className="font-semibold text-foreground">
+                      {index + 1}. {med.name}
                     </p>
-                  ) : null}
-                  {med.duration ? (
-                    <p className="text-muted-foreground">
-                      Duration: {med.duration}
-                    </p>
-                  ) : null}
-                </div>
+                    {strengthDose ? (
+                      <p className="text-xs text-muted-foreground">
+                        Strength / Dose: {strengthDose}
+                        {med.route ? ` · ${med.route}` : ""}
+                      </p>
+                    ) : med.route ? (
+                      <p className="text-xs text-muted-foreground">
+                        Route: {med.route}
+                      </p>
+                    ) : null}
+                  </div>
 
-                <div className="text-xs text-muted-foreground sm:col-span-3 sm:text-right">
-                  {med.instructions || "As directed"}
+                  <div className="space-y-0.5 text-xs sm:col-span-4">
+                    {med.frequency ? (
+                      <p className="font-medium text-foreground">
+                        Schedule: {med.frequency}
+                      </p>
+                    ) : null}
+                    {med.duration ? (
+                      <p className="text-muted-foreground">
+                        Duration: {med.duration}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="text-xs text-muted-foreground sm:col-span-3 sm:text-right">
+                    {med.instructions || "As directed"}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
-      {prescription.clinicalInstructions || prescription.followUpGuidance ? (
+      {instructionsText || followUpText || prescription.followUpDate ? (
         <>
           <Separator />
           <div className="grid grid-cols-1 gap-4 px-5 py-4 text-sm sm:grid-cols-2">
-            {prescription.clinicalInstructions ? (
+            {instructionsText ? (
               <div className="space-y-1">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Clinical Instructions
                 </p>
-                <p className="text-sm leading-relaxed text-foreground">
-                  {prescription.clinicalInstructions}
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  {instructionsText}
                 </p>
               </div>
             ) : null}
 
-            {prescription.followUpGuidance ? (
+            {followUpText || prescription.followUpDate ? (
               <div className="space-y-1">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   Follow-Up Guidance
                 </p>
-                <p className="text-sm leading-relaxed text-foreground">
-                  {prescription.followUpGuidance}
-                </p>
+                {prescription.followUpDate ? (
+                  <p className="text-xs font-medium text-primary">
+                    Suggested Date: {formatDate(prescription.followUpDate)}
+                  </p>
+                ) : null}
+                {followUpText ? (
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                    {followUpText}
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </div>

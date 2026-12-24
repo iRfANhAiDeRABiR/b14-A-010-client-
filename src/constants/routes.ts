@@ -68,6 +68,14 @@ export const ROUTE_HELPERS = {
     `${PATIENT_ROUTES.PAYMENTS}/${encodeURIComponent(paymentId)}`,
   patientPaymentInvoice: (paymentId: string) =>
     `${PATIENT_ROUTES.PAYMENTS}/${encodeURIComponent(paymentId)}/invoice`,
+  operatorQueueDate: (date?: string | null) =>
+    date?.trim()
+      ? `${OPERATOR_ROUTES.QUEUE}?date=${encodeURIComponent(date.trim())}`
+      : OPERATOR_ROUTES.QUEUE,
+  operatorConsultation: (appointmentId: string) =>
+    `${OPERATOR_ROUTES.QUEUE}/${encodeURIComponent(appointmentId)}`,
+  operatorPrescription: (appointmentId: string) =>
+    `${OPERATOR_ROUTES.QUEUE}/${encodeURIComponent(appointmentId)}/prescription`,
   checkoutAppointment: (appointmentId: string) =>
     `/checkout/${encodeURIComponent(appointmentId)}`,
   paymentResult: (
