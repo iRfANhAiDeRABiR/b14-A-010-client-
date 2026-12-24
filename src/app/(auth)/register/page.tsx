@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   title: "Create Account",
   description:
     "Join CareSync as a patient or medical specialist to book consultations and manage appointments.",
+  alternates: {
+    canonical: "/register",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RegisterPage() {

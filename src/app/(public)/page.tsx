@@ -17,10 +17,14 @@ export const metadata: Metadata = {
   },
   description:
     "Discover verified medical specialists, compare consultation fees, explore available appointment slots, and book online or in-person healthcare appointments with CareSync.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "CareSync — Find Doctors & Book Medical Appointments",
     description:
       "Discover verified medical specialists, compare consultation fees, explore available appointment slots, and book online or in-person healthcare appointments with CareSync.",
+    url: "/",
     type: "website",
     images: [
       {

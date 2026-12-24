@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Stethoscope } from "lucide-react";
 
-import { BrandMark, Container } from "@/components/shared";
+import { BrandMark, Container, GoBackButton } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PUBLIC_ROUTES } from "@/constants/routes";
@@ -23,25 +23,34 @@ export default function NotFound() {
           variant="outline"
           className="mb-4 border-primary/25 bg-accent text-accent-foreground"
         >
-          Error 404
+          404
         </Badge>
 
-        <h1 className="text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-bold tracking-tight text-foreground">
+        <h1 className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-bold tracking-tight text-foreground">
           Page not found
         </h1>
 
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-          The healthcare page or resource you requested could not be found. It
-          may have been moved or the address may be incorrect.
+          The page you&apos;re looking for may have moved or is no longer
+          available.
         </p>
 
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg">
             <Link href={PUBLIC_ROUTES.HOME}>
-              <ArrowLeft aria-hidden="true" />
-              Back to Home
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              <span>Back to Home</span>
             </Link>
           </Button>
+
+          <Button asChild variant="outline" size="lg">
+            <Link href={PUBLIC_ROUTES.DOCTORS}>
+              <Stethoscope className="size-4" aria-hidden="true" />
+              <span>Find Specialists</span>
+            </Link>
+          </Button>
+
+          <GoBackButton />
         </div>
       </div>
     </Container>

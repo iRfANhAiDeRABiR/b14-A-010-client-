@@ -22,10 +22,14 @@ out/
 # Production
 /build
 build/
+/dist
+dist/
 
 # Misc
 .DS_Store
 *.pem
+tmp-*
+*.tmp
 
 # Logs
 *.log
@@ -49,3 +53,5 @@ next-env.d.ts
 
 # Local helper files
 git push .txt
+Assignment-*.pdf
+source and skill*

@@ -114,8 +114,8 @@ export const ADVISORY_TEAM_ROLES: readonly AdvisoryRoleProfile[] = [
 ] as const;
 
 /**
- * Illustrative facility archetypes shown until live GET /api/clinics directory data
- * is connected in Step 07. Clearly labeled as illustrative preview centers.
+ * Illustrative facility archetypes shown alongside the live /clinics directory.
+ * Clearly labeled as illustrative overview categories rather than confirmed partner claims.
  */
 export const ILLUSTRATIVE_PARTNER_CENTERS: readonly PartnerClinicSummary[] = [
   {

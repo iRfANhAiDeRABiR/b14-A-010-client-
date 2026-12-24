@@ -11,6 +11,16 @@ export const metadata: Metadata = {
   },
   description:
     "Describe your health concerns, explore relevant medical departments and discover healthcare professionals through CareSync's AI Health Assistant.",
+  alternates: {
+    canonical: "/ai-assistant",
+  },
+  openGraph: {
+    title: "AI Health Assistant | CareSync",
+    description:
+      "Describe your health concerns, explore relevant medical departments and discover healthcare professionals through CareSync's AI Health Assistant.",
+    url: "/ai-assistant",
+    type: "website",
+  },
 };
 
 export default function AIHealthAssistantPage() {

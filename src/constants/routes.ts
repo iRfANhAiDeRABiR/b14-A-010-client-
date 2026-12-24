@@ -54,6 +54,10 @@ export const PAYMENT_ROUTES = {
   CANCEL: "/cancel",
 } as const;
 
+export const ACCESS_ROUTES = {
+  UNAUTHORIZED: "/unauthorized",
+} as const;
+
 export const ROUTE_HELPERS = {
   doctorDetails: (id: string) =>
     `${PUBLIC_ROUTES.DOCTORS}/${encodeURIComponent(id)}`,
@@ -152,6 +156,7 @@ export const ROUTE_HELPERS = {
 export const ROUTES = {
   PUBLIC: PUBLIC_ROUTES,
   AUTH: AUTH_ROUTES,
+  ACCESS: ACCESS_ROUTES,
   PRIVATE: PRIVATE_ROUTES,
   PATIENT: PATIENT_ROUTES,
   OPERATOR: OPERATOR_ROUTES,

@@ -105,21 +105,19 @@ export function SocialLinks({ className }: SocialLinksProps) {
         return (
           <Tooltip key={item.platform}>
             <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-disabled="true"
-                aria-label={`${item.label} (profile URL coming soon)`}
-                onClick={(event) => event.preventDefault()}
+              <span
+                role="img"
+                aria-label={`${item.label} (social link not configured)`}
                 className={cn(
                   ICON_TILE_BASE,
                   "cursor-default opacity-80 hover:border-footer-accent/40 hover:text-footer-foreground"
                 )}
               >
                 <SocialBrandIcon platform={item.platform} />
-              </button>
+              </span>
             </TooltipTrigger>
             <TooltipContent side="top">
-              {item.label} — link pending configuration
+              {item.label} — official link configurable via environment settings
             </TooltipContent>
           </Tooltip>
         );

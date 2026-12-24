@@ -10,6 +10,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
 export { Container, type ContainerProps } from "./container";
 export { EmptyState, type EmptyStateProps } from "./empty-state";
 export { ErrorState, type ErrorStateProps } from "./error-state";
+export { GoBackButton, type GoBackButtonProps } from "./go-back-button";
 export { LoadingSpinner, type LoadingSpinnerProps } from "./loading-spinner";
 export {
   PageHeader,

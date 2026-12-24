@@ -32,8 +32,7 @@ export function PartnerCenters({
               variant="outline"
               className="border-border bg-muted/60 text-muted-foreground"
             >
-              Illustrative Facility Categories — Live Clinic Directory Coming in
-              Step 07
+              Illustrative Facility Categories — Care Network Overview
             </Badge>
           ) : null}
 

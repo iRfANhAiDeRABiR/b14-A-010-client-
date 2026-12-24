@@ -13,10 +13,14 @@ export const metadata: Metadata = {
   },
   description:
     "Learn about CareSync's mission, healthcare platform, specialist verification process, partner medical centers, and approach to accessible digital care.",
+  alternates: {
+    canonical: "/about",
+  },
   openGraph: {
     title: "About CareSync — Connecting Patients and Medical Specialists",
     description:
       "Learn about CareSync's mission, healthcare platform, specialist verification process, partner medical centers, and approach to accessible digital care.",
+    url: "/about",
     type: "website",
     images: [
       {

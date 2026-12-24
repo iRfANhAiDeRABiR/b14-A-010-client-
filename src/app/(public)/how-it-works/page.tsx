@@ -13,10 +13,14 @@ export const metadata: Metadata = {
   },
   description:
     "Learn how to discover medical specialists, choose appointment slots, complete payments, and manage consultations with CareSync.",
+  alternates: {
+    canonical: "/how-it-works",
+  },
   openGraph: {
     title: "How CareSync Works — Find Doctors and Book Appointments",
     description:
       "Learn how to discover medical specialists, choose appointment slots, complete payments, and manage consultations with CareSync.",
+    url: "/how-it-works",
     type: "website",
     images: [
       {
