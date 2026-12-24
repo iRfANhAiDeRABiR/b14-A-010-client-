@@ -104,6 +104,26 @@
   --color-footer-subtle: var(--footer-subtle);
   --color-footer-accent: var(--footer-accent);
 
+  /* Hero & section surface tokens */
+  --color-hero-bg: var(--hero-bg);
+  --color-hero-tint: var(--hero-tint);
+  --color-section-alt: var(--section-alt);
+  --color-rating: var(--rating);
+
+  /* Department subtle accent tokens */
+  --color-dept-rose-bg: var(--dept-rose-bg);
+  --color-dept-rose-fg: var(--dept-rose-fg);
+  --color-dept-violet-bg: var(--dept-violet-bg);
+  --color-dept-violet-fg: var(--dept-violet-fg);
+  --color-dept-sky-bg: var(--dept-sky-bg);
+  --color-dept-sky-fg: var(--dept-sky-fg);
+  --color-dept-amber-bg: var(--dept-amber-bg);
+  --color-dept-amber-fg: var(--dept-amber-fg);
+  --color-dept-indigo-bg: var(--dept-indigo-bg);
+  --color-dept-indigo-fg: var(--dept-indigo-fg);
+  --color-dept-teal-bg: var(--dept-teal-bg);
+  --color-dept-teal-fg: var(--dept-teal-fg);
+
   /* Border radius scale */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -212,6 +232,26 @@
   --footer-subtle: #94a3b8;
   --footer-accent: #2dd4bf;
 
+  /* Hero & Section Surface Tokens (Light) */
+  --hero-bg: #f0fdfa;
+  --hero-tint: #e6f7f4;
+  --section-alt: #f1f5f9;
+  --rating: #d97706;
+
+  /* Department Muted Accent Tokens (Light) */
+  --dept-rose-bg: #fff1f2;
+  --dept-rose-fg: #be123c;
+  --dept-violet-bg: #f5f3ff;
+  --dept-violet-fg: #6d28d9;
+  --dept-sky-bg: #f0f9ff;
+  --dept-sky-fg: #0369a1;
+  --dept-amber-bg: #fffbeb;
+  --dept-amber-fg: #b45309;
+  --dept-indigo-bg: #eef2ff;
+  --dept-indigo-fg: #4338ca;
+  --dept-teal-bg: #f0fdfa;
+  --dept-teal-fg: #0f766e;
+
   /* Layout & Radius */
   --radius: 0.625rem;
 }
@@ -300,6 +340,26 @@
   --footer-muted: #cbd5e1;
   --footer-subtle: #94a3b8;
   --footer-accent: #2dd4bf;
+
+  /* Hero & Section Surface Tokens (Dark) */
+  --hero-bg: #0c1b29;
+  --hero-tint: #102636;
+  --section-alt: #0d1a27;
+  --rating: #fbbf24;
+
+  /* Department Muted Accent Tokens (Dark) */
+  --dept-rose-bg: #321622;
+  --dept-rose-fg: #fda4af;
+  --dept-violet-bg: #251a40;
+  --dept-violet-fg: #c4b5fd;
+  --dept-sky-bg: #10283d;
+  --dept-sky-fg: #7dd3fc;
+  --dept-amber-bg: #30220f;
+  --dept-amber-fg: #fcd34d;
+  --dept-indigo-bg: #1c2247;
+  --dept-indigo-fg: #a5b4fc;
+  --dept-teal-bg: #0f2f35;
+  --dept-teal-fg: #5eead4;
 }
 
 @layer base {

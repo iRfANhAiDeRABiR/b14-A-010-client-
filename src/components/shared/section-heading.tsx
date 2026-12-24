@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 export interface SectionHeadingProps {
   eyebrow?: string;
   title: string;
+  titleId?: string;
   description?: string;
   align?: "left" | "center";
   action?: React.ReactNode;
@@ -15,6 +16,7 @@ export interface SectionHeadingProps {
 export function SectionHeading({
   eyebrow,
   title,
+  titleId,
   description,
   align = "left",
   action,
@@ -40,7 +42,10 @@ export function SectionHeading({
           </p>
         ) : null}
 
-        <HeadingTag className="text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15] font-semibold tracking-tight text-foreground text-balance">
+        <HeadingTag
+          id={titleId}
+          className="text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15] font-semibold tracking-tight text-foreground text-balance"
+        >
           {title}
         </HeadingTag>
 

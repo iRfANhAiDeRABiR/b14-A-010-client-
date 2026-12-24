@@ -56,8 +56,32 @@ export const PAYMENT_ROUTES = {
 export const ROUTE_HELPERS = {
   doctorDetails: (id: string) =>
     `${PUBLIC_ROUTES.DOCTORS}/${encodeURIComponent(id)}`,
+  bookDoctor: (id: string) => `/book/${encodeURIComponent(id)}`,
   doctorsByDepartment: (department: string) =>
     `${PUBLIC_ROUTES.DOCTORS}?department=${encodeURIComponent(department)}`,
+  doctorsSearch: (params: {
+    search?: string;
+    location?: string;
+    department?: string;
+  }) => {
+    const query = new URLSearchParams();
+    const search = params.search?.trim();
+    const location = params.location?.trim();
+    const department = params.department?.trim();
+
+    if (search) {
+      query.set("search", search);
+    }
+    if (department) {
+      query.set("department", department);
+    }
+    if (location) {
+      query.set("location", location);
+    }
+
+    const qs = query.toString();
+    return qs ? `${PUBLIC_ROUTES.DOCTORS}?${qs}` : PUBLIC_ROUTES.DOCTORS;
+  },
   dashboardByRole: (role: UserRole): string => {
     switch (role) {
       case "admin":

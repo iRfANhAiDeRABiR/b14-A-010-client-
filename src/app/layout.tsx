@@ -14,6 +14,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.appUrl),
   title: {
     default: SITE_CONFIG.defaultTitle,
     template: SITE_CONFIG.titleTemplate,

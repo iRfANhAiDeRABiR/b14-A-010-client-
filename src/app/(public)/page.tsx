@@ -1,47 +1,37 @@
-import { Container } from "@/components/shared";
+import type { Metadata } from "next";
+
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { SITE_CONFIG } from "@/constants/site";
+  DepartmentSection,
+  FeaturedDoctors,
+  HeroSection,
+} from "@/components/home";
 
-export default function FoundationPage() {
+export const metadata: Metadata = {
+  title: {
+    absolute: "CareSync — Find Doctors & Book Medical Appointments",
+  },
+  description:
+    "Discover verified medical specialists, compare consultation fees, explore available appointment slots, and book online or in-person healthcare appointments with CareSync.",
+  openGraph: {
+    title: "CareSync — Find Doctors & Book Medical Appointments",
+    description:
+      "Discover verified medical specialists, compare consultation fees, explore available appointment slots, and book online or in-person healthcare appointments with CareSync.",
+    type: "website",
+    images: [
+      {
+        url: "/images/hero/hero-specialist.jpg",
+        alt: "CareSync verified medical specialist in a modern clinic",
+      },
+    ],
+  },
+};
+
+export default function HomePage() {
   return (
-    <Container
-      as="section"
-      className="flex flex-col items-center justify-center py-16 sm:py-24"
-    >
-      <Card className="w-full max-w-2xl">
-        <CardHeader className="gap-2">
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-            Platform Foundation
-          </p>
-          <h1 className="font-heading text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight font-bold tracking-tight text-foreground">
-            {SITE_CONFIG.name}
-          </h1>
-          <CardDescription className="text-base leading-relaxed text-muted-foreground">
-            {SITE_CONFIG.tagline}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-5">
-          <p className="text-base leading-relaxed text-foreground/90">
-            {SITE_CONFIG.description}
-          </p>
-
-          <Separator />
-
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Global navigation, brand identity, role-based account menus, theme
-            switching, and the healthcare footer are active. Authentication,
-            specialist discovery, and full homepage sections will be implemented
-            in upcoming steps.
-          </p>
-        </CardContent>
-      </Card>
-    </Container>
+    <>
+      <HeroSection />
+      <FeaturedDoctors limit={4} />
+      <DepartmentSection />
+    </>
   );
 }
