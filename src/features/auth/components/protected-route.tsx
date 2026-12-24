@@ -21,6 +21,7 @@ export interface ProtectedRouteProps {
   fallbackRedirect?: string;
   loadingLabel?: string;
   loadingFallback?: React.ReactNode;
+  unauthorizedFallback?: React.ReactNode;
 }
 
 function ProtectedRouteContent({
@@ -29,6 +30,7 @@ function ProtectedRouteContent({
   fallbackRedirect,
   loadingLabel = "Verifying your CareSync session...",
   loadingFallback,
+  unauthorizedFallback,
 }: ProtectedRouteProps) {
   const { user, status, refetchUser } = useAuth();
   const router = useRouter();
@@ -64,6 +66,9 @@ function ProtectedRouteContent({
     }
 
     if (!isRoleAllowed) {
+      if (unauthorizedFallback) {
+        return;
+      }
       const destination = fallbackRedirect ?? getDashboardPath(user.role);
       if (destination !== pathname) {
         router.replace(destination);
@@ -75,6 +80,7 @@ function ProtectedRouteContent({
     isRoleAllowed,
     currentDestination,
     fallbackRedirect,
+    unauthorizedFallback,
     pathname,
     router,
   ]);
@@ -119,6 +125,10 @@ function ProtectedRouteContent({
   }
 
   if (!isRoleAllowed) {
+    if (unauthorizedFallback) {
+      return <>{unauthorizedFallback}</>;
+    }
+
     return (
       <Container className="flex min-h-[60vh] items-center justify-center py-16">
         <LoadingSpinner

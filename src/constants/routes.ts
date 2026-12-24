@@ -60,6 +60,8 @@ export const ROUTE_HELPERS = {
   bookDoctor: (id: string) => `/book/${encodeURIComponent(id)}`,
   bookDoctorSlot: (doctorId: string, slotId: string) =>
     `/book/${encodeURIComponent(doctorId)}?slotId=${encodeURIComponent(slotId)}`,
+  bookingConfirmation: (appointmentId: string) =>
+    `/booking/${encodeURIComponent(appointmentId)}`,
   clinicDetails: (id: string) =>
     `${PUBLIC_ROUTES.CLINICS}/${encodeURIComponent(id)}`,
   contactWithSubject: (subject: string) =>

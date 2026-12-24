@@ -436,3 +436,31 @@ export function getDemoMonthlyAvailability(
     unavailableDates,
   };
 }
+
+/**
+ * Resolves a development-only preview slot ID back into its authoritative
+ * AppointmentSlot object, verifying doctor ownership and date.
+ */
+export function getDemoDoctorSlotById(
+  doctorId: string,
+  slotId: string
+): AppointmentSlot | null {
+  const prefix = `preview-slot-${doctorId}-`;
+  if (!slotId.startsWith(prefix)) {
+    return null;
+  }
+
+  const remainder = slotId.slice(prefix.length);
+  const dateMatch = /^(\d{4}-\d{2}-\d{2})-(online|in-person)-\d+$/.exec(
+    remainder
+  );
+  if (!dateMatch) {
+    return null;
+  }
+
+  const dateStr = dateMatch[1];
+  const mode: ConsultationMode =
+    dateMatch[2] === "online" ? "Online" : "In-Person";
+  const availability = getDemoDoctorAvailability(doctorId, dateStr, mode);
+  return availability.data.find((slot) => slot.id === slotId) ?? null;
+}

@@ -38,7 +38,9 @@ export function canRoleAccessPath(role: UserRole, pathname: string): boolean {
     normalized === PRIVATE_ROUTES.PATIENT ||
     normalized.startsWith(`${PRIVATE_ROUTES.PATIENT}/`) ||
     normalized === "/book" ||
-    normalized.startsWith("/book/")
+    normalized.startsWith("/book/") ||
+    normalized === "/booking" ||
+    normalized.startsWith("/booking/")
   ) {
     return role === "patient";
   }
