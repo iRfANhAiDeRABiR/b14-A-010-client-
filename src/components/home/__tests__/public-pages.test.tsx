@@ -74,7 +74,7 @@ describe("Dedicated Public Pages (/about and /how-it-works)", () => {
 
     expect(
       screen.getByRole("link", { name: /contact support/i })
-    ).toHaveAttribute("href", "/contact");
+    ).toHaveAttribute("href", "/contact?subject=appointment");
 
     // Interactive FAQ accordion open & close
     const faqTrigger = screen.getByRole("button", {

@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { PUBLIC_ROUTES } from "@/constants/routes";
+import { ROUTE_HELPERS } from "@/constants/routes";
 import { HOW_IT_WORKS_FAQS } from "@/constants/workflow";
 
 export function FrequentlyAskedQuestions() {
@@ -29,7 +29,7 @@ export function FrequentlyAskedQuestions() {
           description="Clear answers about specialist search, verification, consultations, receipts, and using the AI Health Assistant."
           action={
             <Button variant="outline" asChild>
-              <Link href={PUBLIC_ROUTES.CONTACT}>
+              <Link href={ROUTE_HELPERS.contactWithSubject("appointment")}>
                 <LifeBuoy className="size-4" aria-hidden="true" />
                 <span>Contact Support</span>
                 <ArrowRight className="size-4" aria-hidden="true" />

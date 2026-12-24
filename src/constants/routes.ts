@@ -61,6 +61,8 @@ export const ROUTE_HELPERS = {
     `/book/${encodeURIComponent(doctorId)}?slotId=${encodeURIComponent(slotId)}`,
   clinicDetails: (id: string) =>
     `${PUBLIC_ROUTES.CLINICS}/${encodeURIComponent(id)}`,
+  contactWithSubject: (subject: string) =>
+    `${PUBLIC_ROUTES.CONTACT}?subject=${encodeURIComponent(subject)}`,
   doctorsByDepartment: (department: string) =>
     `${PUBLIC_ROUTES.DOCTORS}?department=${encodeURIComponent(department)}`,
   doctorsByClinic: (clinicId: string) =>
