@@ -84,6 +84,26 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Role badge tokens */
+  --color-role-patient-bg: var(--role-patient-bg);
+  --color-role-patient-fg: var(--role-patient-fg);
+  --color-role-patient-border: var(--role-patient-border);
+  --color-role-operator-bg: var(--role-operator-bg);
+  --color-role-operator-fg: var(--role-operator-fg);
+  --color-role-operator-border: var(--role-operator-border);
+  --color-role-admin-bg: var(--role-admin-bg);
+  --color-role-admin-fg: var(--role-admin-fg);
+  --color-role-admin-border: var(--role-admin-border);
+
+  /* Footer surface tokens */
+  --color-footer-bg: var(--footer-bg);
+  --color-footer-surface: var(--footer-surface);
+  --color-footer-border: var(--footer-border);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-muted: var(--footer-muted);
+  --color-footer-subtle: var(--footer-subtle);
+  --color-footer-accent: var(--footer-accent);
+
   /* Border radius scale */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -172,6 +192,26 @@
   --sidebar-border: #e2e8f0;
   --sidebar-ring: #0d9488;
 
+  /* Role Badge Tokens (Light) */
+  --role-patient-bg: #eff6ff;
+  --role-patient-fg: #1d4ed8;
+  --role-patient-border: #bfdbfe;
+  --role-operator-bg: #f0fdfa;
+  --role-operator-fg: #0f766e;
+  --role-operator-border: #99f6e4;
+  --role-admin-bg: #f5f3ff;
+  --role-admin-fg: #6d28d9;
+  --role-admin-border: #ddd6fe;
+
+  /* Footer Tokens (Deep Navy) */
+  --footer-bg: #0f2942;
+  --footer-surface: #153553;
+  --footer-border: rgba(255, 255, 255, 0.12);
+  --footer-foreground: #f8fafc;
+  --footer-muted: #cbd5e1;
+  --footer-subtle: #94a3b8;
+  --footer-accent: #2dd4bf;
+
   /* Layout & Radius */
   --radius: 0.625rem;
 }
@@ -240,6 +280,26 @@
   --sidebar-accent-foreground: #5eead4;
   --sidebar-border: #26394b;
   --sidebar-ring: #2dd4bf;
+
+  /* Role Badge Tokens (Dark) */
+  --role-patient-bg: #0f2544;
+  --role-patient-fg: #93c5fd;
+  --role-patient-border: #1e40af;
+  --role-operator-bg: #0d2f33;
+  --role-operator-fg: #5eead4;
+  --role-operator-border: #115e59;
+  --role-admin-bg: #261847;
+  --role-admin-fg: #c4b5fd;
+  --role-admin-border: #5b21b6;
+
+  /* Footer Tokens (Dark) */
+  --footer-bg: #07121e;
+  --footer-surface: #0e1e2f;
+  --footer-border: #1e3347;
+  --footer-foreground: #f8fafc;
+  --footer-muted: #cbd5e1;
+  --footer-subtle: #94a3b8;
+  --footer-accent: #2dd4bf;
 }
 
 @layer base {

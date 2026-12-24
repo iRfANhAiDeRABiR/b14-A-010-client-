@@ -11,6 +11,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const THEME_OPTIONS = [
@@ -31,11 +36,13 @@ function useIsHydrated(): boolean {
 
 export interface ThemeSwitcherProps {
   variant?: "dropdown" | "segmented";
+  showTooltip?: boolean;
   className?: string;
 }
 
 export function ThemeSwitcher({
   variant = "dropdown",
+  showTooltip = true,
   className,
 }: ThemeSwitcherProps) {
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -47,7 +54,7 @@ export function ThemeSwitcher({
         role="group"
         aria-label="Color theme preference"
         className={cn(
-          "inline-flex items-center rounded-xl border border-border bg-muted/70 p-1",
+          "inline-flex w-full items-center rounded-xl border border-border bg-muted/70 p-1 sm:w-auto",
           className
         )}
       >
@@ -60,7 +67,7 @@ export function ThemeSwitcher({
               onClick={() => setTheme(value)}
               aria-pressed={isActive}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-initial",
                 isActive
                   ? "bg-card text-foreground shadow-2xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -81,38 +88,52 @@ export function ThemeSwitcher({
       ? Moon
       : Sun;
 
+  const triggerButton = (
+    <DropdownMenuTrigger asChild>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label="Switch color theme"
+        className={cn("relative shrink-0", className)}
+      >
+        <ActiveIcon
+          className={cn(
+            "size-4 transition-opacity duration-150",
+            !isHydrated && "opacity-0"
+          )}
+          aria-hidden="true"
+        />
+        <span className="sr-only">Switch color theme</span>
+      </Button>
+    </DropdownMenuTrigger>
+  );
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Switch color theme"
-          className={cn("relative", className)}
-        >
-          <ActiveIcon
-            className={cn(
-              "size-4 transition-opacity",
-              !isHydrated && "opacity-0"
-            )}
-            aria-hidden="true"
-          />
-          <span className="sr-only">Switch color theme</span>
-        </Button>
-      </DropdownMenuTrigger>
+      {showTooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{triggerButton}</TooltipTrigger>
+          <TooltipContent side="bottom">Switch theme</TooltipContent>
+        </Tooltip>
+      ) : (
+        triggerButton
+      )}
 
-      <DropdownMenuContent align="end" className="min-w-36">
+      <DropdownMenuContent align="end" className="min-w-40">
         {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
           const isSelected = isHydrated && theme === value;
           return (
             <DropdownMenuItem
               key={value}
               onClick={() => setTheme(value)}
-              className="flex items-center justify-between gap-2"
+              className="flex items-center justify-between gap-2 py-2"
             >
               <span className="inline-flex items-center gap-2">
-                <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                <Icon
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <span>{label}</span>
               </span>
               {isSelected ? (

@@ -1,4 +1,4 @@
-import { BrandMark, Container, ThemeSwitcher } from "@/components/shared";
+import { Container } from "@/components/shared";
 import {
   Card,
   CardContent,
@@ -11,24 +11,20 @@ import { SITE_CONFIG } from "@/constants/site";
 export default function FoundationPage() {
   return (
     <Container
-      as="main"
-      className="flex min-h-screen flex-col items-center justify-center py-12 sm:py-16"
+      as="section"
+      className="flex flex-col items-center justify-center py-16 sm:py-24"
     >
-      <Card className="w-full max-w-xl">
-        <CardHeader className="gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <BrandMark size="lg" />
-            <ThemeSwitcher variant="segmented" />
-          </div>
-
-          <div className="space-y-2 pt-2">
-            <h1 className="font-heading text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-bold tracking-tight text-foreground">
-              {SITE_CONFIG.name}
-            </h1>
-            <CardDescription className="text-base leading-relaxed text-muted-foreground">
-              {SITE_CONFIG.tagline}
-            </CardDescription>
-          </div>
+      <Card className="w-full max-w-2xl">
+        <CardHeader className="gap-2">
+          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+            Platform Foundation
+          </p>
+          <h1 className="font-heading text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight font-bold tracking-tight text-foreground">
+            {SITE_CONFIG.name}
+          </h1>
+          <CardDescription className="text-base leading-relaxed text-muted-foreground">
+            {SITE_CONFIG.tagline}
+          </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-5">
@@ -39,9 +35,10 @@ export default function FoundationPage() {
           <Separator />
 
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Core frontend architecture, semantic design tokens, accessible UI
-            primitives, theme persistence, and data-fetching providers are
-            initialized and ready for upcoming feature modules.
+            Global navigation, brand identity, role-based account menus, theme
+            switching, and the healthcare footer are active. Authentication,
+            specialist discovery, and full homepage sections will be implemented
+            in upcoming steps.
           </p>
         </CardContent>
       </Card>

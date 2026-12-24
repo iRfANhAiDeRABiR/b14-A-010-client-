@@ -1,3 +1,10 @@
+export {
+  BrandLogo,
+  CareSyncSymbol,
+  type BrandLogoProps,
+  type BrandLogoSize,
+  type BrandLogoVariant,
+} from "./brand-logo";
 export { BrandMark, type BrandMarkProps } from "./brand-mark";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
 export { Container, type ContainerProps } from "./container";
@@ -12,3 +19,4 @@ export {
 export { SectionHeading, type SectionHeadingProps } from "./section-heading";
 export { StatusBadge, type StatusBadgeProps } from "./status-badge";
 export { ThemeSwitcher, type ThemeSwitcherProps } from "./theme-switcher";
+export { ThemeToggle, type ThemeToggleProps } from "./theme-toggle";

@@ -2,10 +2,7 @@ import { BrandMark, Container, LoadingSpinner } from "@/components/shared";
 
 export default function GlobalLoading() {
   return (
-    <Container
-      as="main"
-      className="flex min-h-screen flex-col items-center justify-center gap-6 py-16"
-    >
+    <Container className="flex min-h-[60vh] flex-col items-center justify-center gap-6 py-16">
       <BrandMark size="lg" />
       <LoadingSpinner
         size="md"

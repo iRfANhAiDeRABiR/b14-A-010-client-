@@ -16,5 +16,5 @@ export const SITE_CONFIG = {
   appUrl: publicEnv.appUrl,
   supportEmail: "support@caresync.health",
   medicalDisclaimer:
-    "CareSync provides appointment booking and AI-assisted triage guidance for informational support only and does not replace professional medical diagnosis or emergency care.",
+    "CareSync provides healthcare appointment booking and general health information. Information provided through this platform, including AI-assisted guidance, does not replace professional medical advice, diagnosis or treatment. For medical emergencies, contact your local emergency services.",
 } as const;
