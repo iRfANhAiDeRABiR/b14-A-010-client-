@@ -18,6 +18,7 @@ import {
 import type { AuthenticationState, AuthUser } from "@/features/auth/types/auth.types";
 import { DEMO_CATALOG_DOCTORS } from "@/features/doctors/fixtures/demo-doctors";
 import { operatorService } from "@/features/operator/services/operator.service";
+import { patientService } from "@/features/patient/services/patient.service";
 import { savedDoctorService } from "@/features/saved-specialists/services/saved-doctor.service";
 
 const mockLogout = vi.fn().mockResolvedValue(undefined);
@@ -83,6 +84,12 @@ vi.mock("@/features/operator/services/operator.service", () => ({
     getOperatorProfile: vi.fn(),
     submitApplication: vi.fn(),
     uploadVerificationDocument: vi.fn(),
+  },
+}));
+
+vi.mock("@/features/patient/services/patient.service", () => ({
+  patientService: {
+    getPatientAnalytics: vi.fn(),
   },
 }));
 
@@ -187,7 +194,7 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     );
 
     expect(patientItems.some((i) => i.href === "/dashboard/patient/saved" && i.available)).toBe(true);
-    expect(patientItems.some((i) => i.href === "/dashboard/patient/appointments" && !i.available)).toBe(true);
+    expect(patientItems.some((i) => i.href === "/dashboard/patient/appointments" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && !i.available)).toBe(true);
     expect(adminItems.some((i) => i.href === "/dashboard/admin/doctors" && !i.available)).toBe(true);
@@ -274,6 +281,16 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
       role: "patient",
       logout: mockLogout,
     };
+    vi.mocked(patientService.getPatientAnalytics).mockResolvedValueOnce({
+      upcomingAppointments: 0,
+      completedAppointments: 0,
+      totalPaidAmount: 0,
+      savedSpecialists: 1,
+      pendingPayments: 0,
+      nextAppointment: null,
+      upcomingList: [],
+      recentAppointments: [],
+    });
     vi.mocked(savedDoctorService.getSavedSpecialists).mockResolvedValueOnce([
       { ...DEMO_CATALOG_DOCTORS[0], savedAt: "2026-12-24T00:00:00Z" },
     ]);
@@ -281,7 +298,9 @@ describe("Role Overview Pages (Patient, Operator, Admin)", () => {
     renderWithProviders(<PatientOverview />);
 
     expect(
-      screen.getByRole("heading", { name: /welcome back, nusrat/i })
+      await screen.findByRole("heading", {
+        name: /^(good (morning|afternoon|evening)|welcome back), nusrat/i,
+      })
     ).toBeInTheDocument();
     expect(await screen.findByText("1")).toBeInTheDocument();
     expect(

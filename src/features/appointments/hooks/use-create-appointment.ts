@@ -77,6 +77,12 @@ export function useCreateAppointment() {
       void queryClient.invalidateQueries({
         queryKey: APPOINTMENT_QUERY_KEYS.all,
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["patient-appointments"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["patient-analytics"],
+      });
 
       toast.success(
         "Appointment time reserved. Complete payment before the hold expires to confirm your booking.",

@@ -85,6 +85,12 @@ export function usePaymentStatus({
       queryKey: APPOINTMENT_QUERY_KEYS.all,
     });
     void queryClient.invalidateQueries({
+      queryKey: ["patient-appointments"],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ["patient-analytics"],
+    });
+    void queryClient.invalidateQueries({
       queryKey: PAYMENT_QUERY_KEYS.all,
     });
     if (paymentRecord.doctor?.id) {

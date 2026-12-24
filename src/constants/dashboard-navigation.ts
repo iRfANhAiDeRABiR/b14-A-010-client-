@@ -59,7 +59,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: CalendarDays,
             match: "prefix",
             group: "Main",
-            available: false,
+            available: true,
           },
           {
             label: "Payment History",

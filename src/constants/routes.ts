@@ -62,6 +62,8 @@ export const ROUTE_HELPERS = {
     `/book/${encodeURIComponent(doctorId)}?slotId=${encodeURIComponent(slotId)}`,
   bookingConfirmation: (appointmentId: string) =>
     `/booking/${encodeURIComponent(appointmentId)}`,
+  patientAppointmentDetails: (appointmentId: string) =>
+    `${PATIENT_ROUTES.APPOINTMENTS}/${encodeURIComponent(appointmentId)}`,
   checkoutAppointment: (appointmentId: string) =>
     `/checkout/${encodeURIComponent(appointmentId)}`,
   paymentResult: (

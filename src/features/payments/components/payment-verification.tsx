@@ -82,7 +82,7 @@ export function PaymentVerification({
         ) : null}
 
         <Button asChild variant="outline">
-          <Link href={PATIENT_ROUTES.ROOT}>Go to Patient Dashboard</Link>
+          <Link href={PATIENT_ROUTES.APPOINTMENTS}>View My Appointments</Link>
         </Button>
 
         <Button asChild variant="ghost" className="gap-1.5 text-primary">

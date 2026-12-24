@@ -219,14 +219,18 @@ export function PaymentSuccess({
             </Button>
           ) : (
             <Button asChild>
-              <Link href={ROUTE_HELPERS.bookingConfirmation(payment.appointmentId)}>
-                View Confirmed Appointment
+              <Link
+                href={ROUTE_HELPERS.patientAppointmentDetails(
+                  payment.appointmentId
+                )}
+              >
+                View Appointment Details
               </Link>
             </Button>
           )}
 
           <Button asChild variant="outline">
-            <Link href={PATIENT_ROUTES.ROOT}>Go to Patient Dashboard</Link>
+            <Link href={PATIENT_ROUTES.APPOINTMENTS}>View My Appointments</Link>
           </Button>
 
           {!requiresReconciliation ? (

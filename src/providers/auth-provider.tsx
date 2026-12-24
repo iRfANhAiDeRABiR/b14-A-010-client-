@@ -79,6 +79,11 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       queryClient.removeQueries({ queryKey: ["operator-profile"] });
       queryClient.removeQueries({ queryKey: ["appointments"] });
       queryClient.removeQueries({ queryKey: ["appointment-detail"] });
+      queryClient.removeQueries({ queryKey: ["patient-analytics"] });
+      queryClient.removeQueries({ queryKey: ["patient-appointments"] });
+      queryClient.removeQueries({ queryKey: ["prescription"] });
+      queryClient.removeQueries({ queryKey: ["consultation-notes"] });
+      queryClient.removeQueries({ queryKey: ["appointment-meeting"] });
       queryClient.removeQueries({ queryKey: ["payment-status"] });
       queryClient.removeQueries({ queryKey: ["payment-details"] });
       queryClient.removeQueries({ queryKey: ["payments"] });
@@ -105,6 +110,11 @@ function AuthStateProvider({ children }: AuthProviderProps) {
       queryClient.removeQueries({ queryKey: ["operator-profile"] });
       queryClient.removeQueries({ queryKey: ["appointments"] });
       queryClient.removeQueries({ queryKey: ["appointment-detail"] });
+      queryClient.removeQueries({ queryKey: ["patient-analytics"] });
+      queryClient.removeQueries({ queryKey: ["patient-appointments"] });
+      queryClient.removeQueries({ queryKey: ["prescription"] });
+      queryClient.removeQueries({ queryKey: ["consultation-notes"] });
+      queryClient.removeQueries({ queryKey: ["appointment-meeting"] });
       queryClient.removeQueries({ queryKey: ["payment-status"] });
       queryClient.removeQueries({ queryKey: ["payment-details"] });
       queryClient.removeQueries({ queryKey: ["payments"] });
