@@ -337,6 +337,7 @@ describe("Dashboard navigation utilities & breadcrumbs", () => {
     expect(patientItems.some((i) => i.href === "/dashboard/patient/saved" && i.available)).toBe(true);
     expect(patientItems.some((i) => i.href === "/dashboard/patient/appointments" && i.available)).toBe(true);
     expect(patientItems.some((i) => i.href === "/dashboard/patient/payments" && i.available)).toBe(true);
+    expect(patientItems.some((i) => i.href === "/ai-assistant" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/profile" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/slots" && i.available)).toBe(true);
     expect(operatorItems.some((i) => i.href === "/dashboard/operator/queue" && i.available)).toBe(true);

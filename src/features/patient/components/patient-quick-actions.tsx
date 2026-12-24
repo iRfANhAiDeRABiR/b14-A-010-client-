@@ -6,11 +6,14 @@ import {
   CreditCard,
   Headphones,
   Search,
+  Sparkles,
   UserRound,
 } from "lucide-react";
 
 import { DashboardSection } from "@/components/dashboard/shared/dashboard-section";
 import { QuickActionCard } from "@/components/dashboard/shared/quick-action-card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import {
   PATIENT_ROUTES,
   PRIVATE_ROUTES,
@@ -24,6 +27,28 @@ export function PatientQuickActions() {
       title="Quick Actions"
       description="Jump directly to bookings, saved doctors, account settings, or CareSync support."
     >
+      <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-primary/25 bg-accent/35 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-2xs">
+            <Sparkles className="size-5" aria-hidden="true" />
+          </span>
+          <div className="space-y-0.5">
+            <h3 className="font-heading text-sm font-semibold text-foreground">
+              Need help finding the right specialist?
+            </h3>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Describe your concerns and explore relevant medical departments.
+            </p>
+          </div>
+        </div>
+        <Button asChild size="sm" className="shrink-0">
+          <Link href={PUBLIC_ROUTES.AI_ASSISTANT}>
+            <Sparkles className="mr-1.5 size-3.5" aria-hidden="true" />
+            Ask AI Assistant
+          </Link>
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <QuickActionCard
           icon={Search}

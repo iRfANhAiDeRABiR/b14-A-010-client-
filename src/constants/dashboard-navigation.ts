@@ -96,7 +96,7 @@ export const DASHBOARD_WORKSPACES: Record<UserRole, DashboardWorkspaceMeta> = {
             icon: Sparkles,
             match: "prefix",
             group: "Discover",
-            available: false,
+            available: true,
           },
         ],
       },
