@@ -344,5 +344,11 @@ export function getTransactionStatusBadgeConfig(
         className:
           "border-info-border bg-info-subtle text-info",
       };
+    default:
+      return {
+        label: status || "Unknown",
+        className:
+          "border-border bg-muted text-muted-foreground",
+      };
   }
 }
