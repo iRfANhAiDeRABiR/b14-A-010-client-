@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/hero/hero-specialist.jpg",
-        alt: "CareSync verified medical specialist in a modern clinic",
+        url: "/images/hero/hero-healthcare.jpg",
+        alt: "CareSync modern medical stethoscope and digital telehealth ECG tablet",
       },
     ],
   },

@@ -24,15 +24,15 @@ export function HeroVisual() {
         className="absolute -inset-2.5 rounded-[28px] border border-primary/15 bg-hero-tint/60 dark:border-primary/20 dark:bg-surface-elevated/40"
       />
 
-      {/* Primary Hero Medical Portrait */}
+      {/* Primary Hero Healthcare & Telehealth Visual */}
       <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-[22px] border border-border bg-card shadow-lg sm:aspect-[4/4.5]">
         <Image
-          src="/images/hero/hero-specialist.jpg"
-          alt="Smiling CareSync medical specialist in a white lab coat with stethoscope inside a bright modern clinic"
+          src="/images/hero/hero-healthcare.jpg"
+          alt="Modern CareSync telehealth desk featuring a brushed silver and teal stethoscope beside a digital tablet displaying a live heartbeat waveform"
           fill
           priority
           sizes="(min-width: 1280px) 460px, (min-width: 1024px) 42vw, (min-width: 640px) 440px, 92vw"
-          className="object-cover object-top"
+          className="object-cover object-center"
         />
         <div
           aria-hidden="true"

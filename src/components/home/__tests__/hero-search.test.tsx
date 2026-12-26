@@ -109,8 +109,8 @@ describe("HeroSection & HeroSearch (isolated mocked services)", () => {
       screen.getByRole("heading", { level: 1, name: /find the right doctor/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByAltText(/smiling caresync medical specialist/i)
-    ).toHaveAttribute("src", "/images/hero/hero-specialist.jpg");
+      screen.getByAltText(/modern caresync telehealth desk/i)
+    ).toHaveAttribute("src", "/images/hero/hero-healthcare.jpg");
     expect(
       screen.getByRole("link", { name: /how it works/i })
     ).toHaveAttribute("href", "/how-it-works");
