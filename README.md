@@ -10,22 +10,22 @@ Finding verified specialists with transparent consultation fees, real appointmen
 
 - **Specialist Discovery & Booking**: Search physicians by name, specialty, medical condition, location, consultation mode (`Online` / `In-Person`), rating, and BDT fee range; inspect open slots; and reserve appointments with conflict recovery.
 - **Role-Based Care Workspaces**: Dedicated experiences for Patients (bookings, digital prescriptions, consultation notes, payment history, PDF invoices, saved specialists), Specialists/Operators (schedule CRUD, daily queue, attendance, consultation progress, prescription editor, analytics), and Administrators (account moderation, credential verification, department management, global bookings, transaction auditing, support tickets).
-- **Secure Payments & AI Health Triage (Client-Ready)**: Frontend integrations for SSLCommerz Sandbox checkout/callbacks and a memory-only AI Health Assistant prepared for server-side Google Gemini integration.
-
-> **Current Stage Note:** This repository contains the completed **Next.js Client Application**. Live database persistence, authentication cookies, SSLCommerz gateway sessions, PDF binary streaming, ImgBB uploads, and Google Gemini AI responses depend on the companion **Express.js + MongoDB backend**, which is planned for the server phase.
+- **Secure Payments & AI Health Triage**: Full SSLCommerz Sandbox checkout/callback verification, downloadable PDFKit consultation invoices & digital prescriptions, and a live AI Health Assistant powered by OpenRouter / Google Gemini with deterministic emergency red-flag overrides.
 
 ---
 
 ## Live Website
 
-- **Planned Production Client URL:** `https://caresync-health.vercel.app` *(awaiting live backend integration and Vercel deployment verification)*
+- **Live Client URL (Vercel):** https://b14-a-010-client.vercel.app
+- **Live Server API URL (Render):** https://b14-a-010-server.onrender.com
+- **API Health Check:** https://b14-a-010-server.onrender.com/api/health/ready
 
 ---
 
 ## GitHub Repositories
 
 - **Client Repository:** https://github.com/iRfANhAiDeRABiR/b14-A-010-client-
-- **Server Repository (Upcoming):** https://github.com/iRfANhAiDeRABiR/b14-A-010-server
+- **Server Repository:** https://github.com/iRfANhAiDeRABiR/b14-A-010-server
 
 ---
 
@@ -45,15 +45,15 @@ Finding verified specialists with transparent consultation fees, real appointmen
 ### Patient Workspace (`/dashboard/patient`)
 - Overview KPIs, pending payment alerts, quick actions, and upcoming consultation cards.
 - **My Appointments** (`/dashboard/patient/appointments` & `[id]`): Live status badges (`Pending`, `Confirmed`, `Completed`, `Cancelled`), cancellation dialog for eligible pending holds, consultation details, digital prescription viewer, downloadable notes, and post-visit reviews.
-- **Payment History & Receipts** (`/dashboard/patient/payments`, `[id]`, `[id]/invoice`): Transaction history, consultation fee breakdowns, printable A4 invoice preview, and authenticated PDF receipt download (`api.downloadPdf`) *(requires live backend)*.
+- **Payment History & Receipts** (`/dashboard/patient/payments`, `[id]`, `[id]/invoice`): Transaction history, consultation fee breakdowns, printable A4 invoice preview, and authenticated PDF receipt download (`api.downloadPdf`).
 - **Saved Specialists** (`/dashboard/patient/saved`): Wishlist bookmarking with optimistic UI and isolated account cleanup.
-- **AI Health Assistant** (`/ai-assistant`): Memory-only English/Bangla triage conversation UI, safety disclaimers, emergency `999`/`16263` guidance, and recommended specialist links *(requires backend `POST /api/ai/chat`)*.
+- **AI Health Assistant** (`/ai-assistant`): Memory-only English/Bangla triage conversation UI, safety disclaimers, emergency `999`/`16263` guidance, and live database-grounded verified specialist recommendations (`POST /api/ai/chat`).
 
 ### Doctor / Operator Workspace (`/dashboard/operator`)
 - **Professional Profile & Credential Onboarding** (`/dashboard/operator/profile`): Multi-step registration, BMDC/license document upload, and verification status tracking.
-- **Schedule Management** (`/dashboard/operator/slots`): Interactive calendar and table CRUD for `Online` and `In-Person` slots with client overlap prevention *(server enforces atomic collision checks)*.
+- **Schedule Management** (`/dashboard/operator/slots`): Interactive calendar and table CRUD for `Online` and `In-Person` slots with both client validation and server-enforced atomic overlap prevention (`409 SLOT_OVERLAP`).
 - **Patient Queue & Consultations** (`/dashboard/operator/queue` & `[appointmentId]`): Attendance tracking, `Pending -> In-Progress -> Completed` workflow, patient symptom history, clinical notes + attachments, and **Digital Prescription Editor**.
-- **Analytics & Earnings** (`/dashboard/operator/analytics`): Revenue and volume charts connected to `GET /api/analytics/operator` *(requires Express MongoDB aggregation)*.
+- **Analytics & Earnings** (`/dashboard/operator/analytics`): Revenue and volume charts powered by MongoDB aggregation pipelines (`GET /api/analytics/operator`).
 
 ### Administrator Workspace (`/dashboard/admin`)
 - **Platform Overview & Analytics** (`/dashboard/admin`): Revenue trends, appointment volume, status breakdowns, and top specialties.
@@ -79,13 +79,13 @@ Finding verified specialists with transparent consultation fees, real appointmen
 
 ## Demo Login Credentials
 
-Assignment test credentials for isolated evaluation environments (hardcoded frontend authentication is intentionally **not** implemented; authentication activates once connected to the Express backend):
+Seeded live demonstration accounts for evaluating all three role-based dashboards on https://b14-a-010-client.vercel.app:
 
-| Role | Email | Password | Status |
+| Role | Email | Password | Dashboard Route |
 | --- | --- | --- | --- |
-| **Administrator** | `admin@caresync.com` | `Admin@1234` | Specified in assignment; awaiting backend database seeding |
-| **Doctor / Operator** | Pending backend setup | Pending backend setup | Will be documented after Express server seeding |
-| **Patient** | Pending backend setup | Pending backend setup | Will be documented after Express server seeding |
+| **Administrator** | `admin@caresync.com` | `Admin@1234` | `/dashboard/admin` |
+| **Doctor / Operator** | `doctor@caresync.com` | `Doctor@1234` | `/dashboard/operator` |
+| **Patient** | `patient@caresync.com` | `Patient@1234` | `/dashboard/patient` |
 
 ---
 
@@ -100,12 +100,12 @@ Assignment test credentials for isolated evaluation environments (hardcoded fron
 - **Charts, Maps & Utilities:** Recharts (`^3.11.3`), Leaflet / `react-leaflet` (`^1.9.4` / `^5.0.0`), `@react-oauth/google` (`^0.13.5`), Sonner (`^2.0.8`), `date-fns` (`^4.4.0`), `embla-carousel-react` (`^8.6.0`)
 - **Testing:** Vitest (`^5.1.2`), Testing Library (`@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`)
 
-### Planned Server & External Services (Upcoming Express Phase)
-- Express.js (Node.js) + MongoDB Atlas
-- Cookie-based JWT Authentication + Role Middleware
-- SSLCommerz Sandbox (Payments & IPN Validation)
-- Google Gemini API (`@google/genai` server-side only)
-- ImgBB API (Server-side image hosting for avatars)
+### Backend & External Services (Live Production Stack)
+- Express.js (Node.js) + TypeScript + MongoDB Atlas (Mongoose)
+- Cookie-based HttpOnly JWT Authentication + RBAC & CSRF Middleware
+- SSLCommerz Sandbox (Payments, Server Validation API & IPN)
+- OpenRouter / Google Gemini API (server-side AI Health Assistant)
+- ImgBB API (server-side proxied avatar uploads) + PDFKit (server-generated PDF invoices & prescriptions)
 
 ---
 
@@ -192,10 +192,10 @@ Browser requests target same-origin `/api/*` endpoints configured via `src/lib/a
 
 ## Challenge Requirements Coverage
 
-1. **Operator Analytics Aggregation (`GET /api/analytics/operator`)**: Client services and Recharts visualizations are wired cleanly for backend MongoDB `$match`, `$group`, and `$project` revenue, volume, and rating pipelines *(backend pending)*.
-2. **Slot Collision & Double-Booking Prevention**: Client calendar booking handles live slot refreshes, hold countdowns, duplicate-submit locks, and HTTP `409 Conflict` recovery cleanly *(atomic database guard pending)*.
-3. **Role-Based JWT Middleware**: Client HttpOnly cookie auth + `ProtectedRoute` UI enforcement (`/unauthorized`, safe `returnTo`) aligned with independent backend `401`/`403` middleware *(backend middleware pending)*.
-4. **Compound Doctor Search, Sorting & `.skip()`/`.limit()` Pagination (`GET /api/doctors`)**: URL-synced multi-parameter filtering with debounced search, request cancellation (`AbortSignal`), and server pagination contracts *(backend query pending)*.
+1. **Operator Analytics Aggregation (`GET /api/analytics/operator`)**: Recharts visualizations connected live to backend MongoDB `$match`, `$group`, and `$project` pipelines for verified revenue, monthly booking volume, and patient ratings.
+2. **Slot Collision & Double-Booking Prevention**: Calendar booking and schedule management handle live slot refreshes, 10-minute hold countdowns, duplicate-submit locks, and server-enforced atomic HTTP `409 Conflict` collision protection.
+3. **Role-Based JWT Middleware**: HttpOnly cookie auth + `ProtectedRoute` UI enforcement (`/unauthorized`, safe `returnTo`) backed by Express JWT `authenticate`, `authorize`, and `requireApprovedOperator` middleware (`401`/`403`).
+4. **Compound Doctor Search, Sorting & `.skip()`/`.limit()` Pagination (`GET /api/doctors`)**: URL-synced multi-parameter filtering (`search`, `department`, `location`, `minFee`, `maxFee`, `mode`, `minRating`, `sort`) with debounced search, `AbortSignal`, and MongoDB server-side pagination.
 
 ---
 
@@ -209,8 +209,8 @@ Browser requests target same-origin `/api/*` endpoints configured via `src/lib/a
 
 ## Deployment
 
-- **Frontend Hosting (Planned):** Vercel (`npm run build`, framework default `.next`, `API_ORIGIN` pointing to backend HTTPS origin)
-- **Backend Hosting (Planned):** Render / Node.js Express API with MongoDB Atlas
+- **Frontend Hosting (Live):** Vercel — https://b14-a-010-client.vercel.app (`API_ORIGIN=https://b14-a-010-server.onrender.com`)
+- **Backend Hosting (Live):** Render — https://b14-a-010-server.onrender.com connected to MongoDB Atlas
 
 Full configuration checklists and troubleshooting steps live in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** and **[docs/ASSIGNMENT_CHECKLIST.md](docs/ASSIGNMENT_CHECKLIST.md)**.
 
